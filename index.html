@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fashion Data Intelligence · Europa</title>
+<style>
+/* Cypherpunk design tokens */
+:root {
+  --cp-lime: #C5F82A;
+  --cp-ink: #171717;
+  --cp-beige: #EDE6D5;
+  --cp-border: 2px solid var(--cp-ink);
+  --cp-radius: 2px;
+  --cp-font-body: ui-monospace, SFMono-Regular, Consolas, monospace;
+  --cp-font-display: 'Pixelify Sans', var(--cp-font-body);
+  --cp-max-width: 1200px;
+}
+* { box-sizing: border-box }
+body { margin: 0; background: var(--cp-lime); color: var(--cp-ink); font: 1rem/1.5 var(--cp-font-body) }
+[hidden] { display: none !important }
+button, input, select { font: inherit; color: inherit; min-height: 44px }
+button, input, select, .raised { border: var(--cp-border); border-radius: var(--cp-radius); background: var(--cp-beige) }
+button { cursor: pointer; font-weight: 700; padding: 8px 12px }
+button:hover, button[aria-pressed=true], button[aria-expanded=true] { color: var(--cp-lime); background: var(--cp-ink) }
+a { color: inherit; text-underline-offset: .2em }
+:focus-visible { outline: 3px dashed var(--cp-ink); outline-offset: 3px }
+input, select { width: 100%; padding: 8px 10px }
+h1, h2, h3, p { margin: 0 }
+h1, h2, h3 { font-family: var(--cp-font-display); line-height: 1.12; overflow-wrap: anywhere }
+h1 { font-size: clamp(2.15rem, 5vw, 4.3rem); letter-spacing: -.075em; max-width: 19ch }
+h2 { font-size: clamp(1.35rem, 3vw, 2rem); letter-spacing: -.045em }
+h3 { font-size: 1.15rem }
+.small { font-size: .8125rem }
+.label { font-size: .8125rem; font-weight: 750; letter-spacing: .045em; text-transform: uppercase }
+.masthead { border-block-end: var(--cp-border) }
+.wrap { width: min(calc(100% - 48px), var(--cp-max-width)); margin-inline: auto }
+.brand { min-height: 56px; display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: .82rem; font-weight: 800; text-transform: uppercase }
+.brand-name { display: flex; align-items: center; gap: 12px }
+.mark { display: inline-grid; place-items: center; width: 28px; height: 28px; background: var(--cp-ink); color: var(--cp-lime); font-weight: 900; flex: none }
+.hero { display: flex; justify-content: space-between; align-items: end; gap: 24px; padding-block: 36px 24px }
+.actions, .switch, .tabs, .chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
+.actions { max-width: 320px; justify-content: end }
+.actions button, .switch button, .tabs button { font-size: .875rem }
+.benchmark { border-block: var(--cp-border); padding-block: 12px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap }
+.kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-block: 24px }
+.metric { min-width: 0; padding: 14px; display: flex; flex-direction: column; align-items: start; gap: 8px }
+.metric strong { font: 850 clamp(1.35rem, 2.3vw, 2.2rem)/1.08 var(--cp-font-display); letter-spacing: -.075em }
+.metric small { margin-top: auto; font-size: .75rem }
+.metric button { text-align: left; min-height: 32px; border-width: 0 0 1px; border-radius: 0; padding: 2px 0; font-size: .75rem; background: none; color: inherit }
+.filter-grid { display: grid; grid-template-columns: 2fr repeat(3, 1fr); align-items: end; gap: 8px; padding: 12px; box-shadow: 3px 3px var(--cp-ink); margin-bottom: 24px }
+.filter-grid label, form label { display: grid; gap: 4px; min-width: 0 }
+.tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: stretch; border-bottom: var(--cp-border); padding-bottom: 12px }
+.tabs button { text-wrap: balance }
+.panel-top { display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 8px; margin-block: 20px 12px }
+.table-scroll { overflow: auto; padding: 0; container-type: inline-size }
+table { width: 100%; border-collapse: collapse; min-width: 930px; font-size: .875rem }
+thead { background: var(--cp-ink); color: var(--cp-lime) }
+th, td { padding: 9px 10px; text-align: left; border-bottom: 1px solid var(--cp-ink); vertical-align: middle }
+th[aria-sort] { padding-block: 3px }
+th button { color: inherit; background: transparent; padding: 4px 0; text-align: left; border: 0 }
+th button:hover, th button:focus-visible { outline: 2px solid var(--cp-lime); outline-offset: 2px }
+td.num, th.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums }
+td:first-child, th:first-child { padding-left: 14px }
+tbody tr:last-child td { border-bottom: 0 }
+tbody tr.company:hover, tbody tr.opened { background: var(--cp-lime) }
+.company { cursor: pointer }
+.row-link { text-align: left; border: 0; padding: 0 4px; background: transparent; font-size: inherit; min-height: 44px }
+.company-meta { display: block; font-size: .75rem; font-weight: 400 }
+.pill { display: inline-block; border: 1px solid var(--cp-ink); border-radius: 2px; padding: 3px 5px; font-size: .75rem }
+.detail-cell { white-space: normal; padding: 12px !important; background: var(--cp-lime) }
+@container (max-width: 930px) {
+  .detail-cell .detail-grid { width: calc(100cqw - 24px) }
+}
+@container (max-width: 620px) {
+  .detail-cell .detail-grid { grid-template-columns: minmax(0, 1fr) }
+}
+.detail-grid, .chart-grid, .api-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 12px }
+.chart-grid { grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr) }
+.api-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+.box, dialog { padding: 16px }
+.box > * + * { margin-top: 12px }
+.box p { max-width: 75ch }
+.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-block: 12px }
+.facts div { border-top: 1px solid; padding-top: 4px }
+dd, dt { margin: 0 }
+dd { font-weight: 800 }
+.legend { display: grid; gap: 4px; flex: 1 }
+.legend button, .brand-card { text-align: left; width: 100%; font-size: .82rem }
+.legend button strong, .legend button small, .brand-card strong, .brand-card small { display: block }
+.portfolio-body { display: flex; flex-wrap: wrap; align-items: start; gap: 16px }
+.portfolio-body canvas { width: 160px; max-width: 100%; height: auto }
+.card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr)); gap: 8px }
+.bars { display: grid; gap: 8px }
+.bar-row { display: grid; grid-template-columns: minmax(110px, 1.1fr) minmax(60px, 1fr) minmax(104px, auto); gap: 8px; align-items: center; font-size: .8125rem }
+.bar-track { height: 14px; border: 1px solid; padding: 1px }
+.bar-fill { height: 100%; min-width: 0; background: var(--cp-ink) }
+.concentration { height: 32px; display: flex; border: var(--cp-border); overflow: hidden }
+.concentration i { background: var(--cp-ink) }
+.concentration i + i { background: var(--cp-lime) }
+.concentration i + i + i { background: var(--cp-beige) }
+.scatter { position: relative; min-height: 270px; margin: 24px 12px 32px 32px; border-left: var(--cp-border); border-bottom: var(--cp-border) }
+.gridline { position: absolute; inset-inline: 0; border-top: 1px dashed var(--cp-ink); opacity: .5; pointer-events: none }
+.tick-y { position: absolute; right: 100%; transform: translate(-4px, -50%); font-size: .75rem }
+.tick-x { position: absolute; top: 100%; transform: translate(-50%, 8px); font-size: .75rem }
+.point { position: absolute; width: 22px; min-height: 22px; height: 22px; padding: 0; transform: translate(-50%, 50%); background: var(--cp-lime); z-index: 1 }
+.point:hover, .point[aria-pressed=true], .point:focus-visible { background: var(--cp-ink); z-index: 2 }
+.chips button { font-size: .8rem }
+dialog { width: min(660px, calc(100% - 32px)); max-height: 90dvh; overflow: auto; border: var(--cp-border); border-radius: var(--cp-radius); color: var(--cp-ink); background: var(--cp-beige); box-shadow: 5px 5px var(--cp-ink) }
+dialog::backdrop { background: #17171790 }
+.dialog-head { display: flex; align-items: start; justify-content: space-between; gap: 8px; margin-bottom: 16px }
+footer { margin-top: 24px; padding-block: 12px 24px; border-top: var(--cp-border); font-size: .8rem }
+.skip { position: absolute; top: 8px; left: 8px; background: var(--cp-beige); transform: translateY(-180%); padding: 8px }
+.skip:focus { transform: none }
+@media(max-width: 930px) {
+  .hero { display: grid }
+  .tabs { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+  .actions { justify-content: start; max-width: none }
+  .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+  .filter-grid { grid-template-columns: repeat(2, minmax(0,1fr)) }
+  .chart-grid { grid-template-columns: 1fr }
+}
+@media(max-width: 560px) {
+  .wrap { width: calc(100% - 32px) }
+  .brand { font-size: .7rem }
+  .hero { padding-top: 24px; gap: 16px }
+  .kpis { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; margin-block: 16px }
+  .kpis > :last-child { grid-column: span 2 }
+  .metric { padding: 10px }
+  .filter-grid, .api-grid { grid-template-columns: minmax(0,1fr) }
+  .tabs { grid-template-columns: minmax(0, 1fr) }
+  .tabs button { text-align: left }
+  .bar-row { grid-template-columns: minmax(88px, 1fr) minmax(32px, .7fr) auto; gap: 4px }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#workbench">Zum Dashboard</a>
+<header class="masthead">
+  <div class="wrap brand"><span class="brand-name"><span class="mark" aria-hidden="true">F</span> Fashion Data Intelligence · Europe</span><span>FY 2025/2026</span></div>
+</header>
+<main class="wrap" id="workbench">
+  <div class="hero">
+    <h1>Europäische Bekleidungs<wbr>produzenten &amp; Markenportfolios</h1>
+    <div class="actions">
+      <button id="method-open">Quellen &amp; Methodik</button>
+      <button id="export">CSV-Export</button>
+    </div>
+  </div>
+  <div class="benchmark">
+    <span class="label">Vergleichsbasis</span>
+    <div class="switch" id="benchmark" role="group" aria-label="Marktvergleich"></div>
+  </div>
+  <div class="kpis" id="kpis" aria-live="polite"></div>
+  <div class="raised filter-grid">
+    <label><span class="label">Suche</span><input id="query" type="search" placeholder="Konzern, Marke oder Land suchen"></label>
+    <label><span class="label">Segment</span><select id="segment"></select></label>
+    <label><span class="label">Land</span><select id="country"></select></label>
+    <label><span class="label">Eigentümerstruktur</span><select id="ownership">
+      <option value="">Alle Eigentümer</option><option value="listed">Börsennotiert</option><option value="private">Familie, Stiftung oder privat</option><option value="investment">Private Equity / VC</option>
+    </select></label>
+  </div>
+  <nav class="tabs" aria-label="Dashboard-Ansichten" id="tabs"></nav>
+  <div id="panel"></div>
+  <footer>
+    Datengrundlage: <a href="https://share.gemini.google/TDUViLTh7I9l">Gemini-Dashboard, FY 2025/2026</a>. Kennzahlen der Auswahl werden aus den angezeigten Einzelwerten berechnet. Rundungsabweichungen sind möglich.
+  </footer>
+</main>
+<dialog id="method" aria-labelledby="method-title">
+  <div class="dialog-head"><h2 id="method-title">Quellen &amp; Methodik</h2><button data-close aria-label="Schließen">×</button></div>
+  <div class="box">
+    <h3>EU-Industrieproduktion · rund 166 Mrd. €</h3>
+    <p>EURATEX erfasst Fabrikabgabewerte von Textil- und Bekleidungsproduzenten innerhalb der EU-27 (NACE C13/C14). Importware bleibt dabei außen vor.</p>
+    <h3>Europäischer Einzelhandelsmarkt · rund 395 Mrd. €</h3>
+    <p>Die Vorlage nutzt Statista Market Insights und EURATEX-Konsumdaten für Endverbraucherumsätze in Europa einschließlich UK und Schweiz, mit Importware und Einzelhandelsmargen.</p>
+    <h3>Weltmarkt · rund 1.700 Mrd. €</h3>
+    <p>Die Vorlage verwendet den Weltmarkt als Vergleichsbasis für weltweit erzielte Konzernumsätze. Die Gruppensummen geben einen rechnerischen Benchmark an. Primärquellen stehen in den Konzern-Steckbriefen. Das Markenverzeichnis kennzeichnet berichtete und geschätzte Angaben.</p>
+  </div>
+</dialog>
+<script type="application/json" id="source-data">
+{"teams":[["1",["LVMH Moët Hennessy Louis Vuitton","Frankreich","Euronext Paris (MC)"],"Luxury","80,80 Mrd. €","19,60 Mrd. €","24,3 %","-1,8 %","20,46 %","7"],["2",["Inditex Group","Spanien","Bolsa de Madrid (ITX)"],"Fast Fashion","38,60 Mrd. €","7,55 Mrd. €","19,6 %","+7,5 %","9,77 %","6"],["3",["adidas AG","Deutschland","XETRA (ADS)"],"Sportswear","24,80 Mrd. €","1,75 Mrd. €","7,1 %","+11,2 %","6,28 %","4"],["4",["Compagnie Financière Richemont","Schweiz","SIX Swiss Exchange (CFR)"],"Luxury","21,40 Mrd. €","4,50 Mrd. €","21,0 %","+4,0 %","5,42 %","5"],["5",["H&M Group (Hennes & Mauritz)","Schweden","Nasdaq Stockholm (HM-B)"],"Fast Fashion","20,60 Mrd. €","1,66 Mrd. €","8,1 %","+2,0 %","5,22 %","6"],["6",["Chanel Limited","Frankreich","Privat / Familienbesitz"],"Luxury","17,90 Mrd. €","5,10 Mrd. €","28,5 %","-4,2 %","4,53 %","3"],["7",["Kering S.A.","Frankreich","Euronext Paris (KER)"],"Luxury","17,20 Mrd. €","2,55 Mrd. €","14,8 %","-12,0 %","4,35 %","6"],["8",["Hermès International","Frankreich","Euronext Paris (RMS)"],"Luxury","15,20 Mrd. €","6,15 Mrd. €","40,5 %","+13,0 %","3,85 %","4"],["9",["Otto Group (Retail & Fashion)","Deutschland","Privat / Stiftungsstruktur"],"E-Commerce / Retail","15,00 Mrd. €","0,42 Mrd. €","2,8 %","+2,1 %","3,80 %","5"],["10",["Zalando SE (inkl. About You)","Deutschland","XETRA (ZAL)"],"E-Commerce / Retail","12,60 Mrd. €","0,56 Mrd. €","4,4 %","+18,5 %","3,19 %","4"],["11",["Primark (Associated British Foods)","Irland / UK","London Stock Exchange (ABF)"],"Value / Discount","11,20 Mrd. €","1,31 Mrd. €","11,7 %","+5,8 %","2,84 %","3"],["12",["PUMA SE","Deutschland","XETRA (PUM)"],"Sportswear","8,82 Mrd. €","0,62 Mrd. €","7,0 %","+2,5 %","2,23 %","3"],["13",["C&A Europe (COFRA Holding)","Deutschland / Schweiz","Privat / Familienbesitz"],"Value / Discount","6,40 Mrd. €","0,24 Mrd. €","3,8 %","+1,2 %","1,62 %","3"],["14",["Prada Group","Italien","HKEX (1913) / Mailand"],"Luxury","5,43 Mrd. €","1,28 Mrd. €","23,6 %","+17,0 %","1,37 %","3"],["15",["Bestseller A/S","Dänemark","Privat / Familienbesitz (Heartland)"],"Mainstream / Wholesale","5,34 Mrd. €","0,80 Mrd. €","15,0 %","+5,0 %","1,35 %","8"],["16",["HUGO BOSS AG","Deutschland","XETRA (BOSS)"],"Premium","4,31 Mrd. €","0,36 Mrd. €","8,4 %","+3,0 %","1,09 %","3"],["17",["Mango (Punto Fa S.L.)","Spanien","Privat / Familienbesitz"],"Fast Fashion","3,34 Mrd. €","0,31 Mrd. €","9,3 %","+7,6 %","0,85 %","3"],["18",["Moncler Group","Italien","Borsa Italiana (MONC)"],"Luxury","3,11 Mrd. €","0,92 Mrd. €","29,6 %","+7,0 %","0,79 %","2"],["19",["Giorgio Armani Group","Italien","Privat / Stiftungsstruktur"],"Luxury","2,35 Mrd. €","0,14 Mrd. €","6,0 %","-4,8 %","0,59 %","3"],["20",["OTB Group (Only The Brave)","Italien","Privat / Familienbesitz"],"Luxury","1,80 Mrd. €","0,09 Mrd. €","5,0 %","-4,4 %","0,46 %","4"],["21",["Brunello Cucinelli S.p.A.","Italien","Borsa Italiana (BC)"],"Luxury","1,28 Mrd. €","0,21 Mrd. €","16,4 %","+12,2 %","0,32 %","3"],["22",["Vinted Group","Litauen","Privat / Venture-Backed (TPG, EQT, Lightspeed)"],"E-Commerce / Retail","1,12 Mrd. €","0,15 Mrd. €","13,4 %","+38,0 %","0,28 %","3"],["23",["Lindex Group plc (Lindex & Stockmann)","Finnland","Nasdaq Helsinki (LINDEX)"],"Mainstream / Wholesale","0,95 Mrd. €","0,07 Mrd. €","7,4 %","+1,3 %","0,24 %","2"],["24",["DK Company A/S","Dänemark","Privat / Familienbesitz (Jens Poulsen)"],"Mainstream / Wholesale","0,75 Mrd. €","0,06 Mrd. €","8,0 %","+4,6 %","0,19 %","7"],["25",["Acne Studios Holding AB","Schweden","Privat / Minderheitsbeteiligung (IDG Capital, I.T)"],"Luxury","0,30 Mrd. €","0,07 Mrd. €","22,0 %","+8,5 %","0,08 %","2"],["26",["GANNI A/S","Dänemark","Private Equity / VC (L Catterton, 51 %)"],"Premium","0,15 Mrd. €","0,01 Mrd. €","9,3 %","+6,5 %","0,04 %","2"],["27",["IC Group A/S","Dänemark","Privat / Holding (Friheden Invest)"],"Premium","0,11 Mrd. €","-0,01 Mrd. €","-9,1 %","-3,5 %","0,03 %","2"],["28",["Scandinavian Heritage (Oscar Jacobson & Filippa K)","Schweden","Privat / Beteiligungsgesellschaft (Valedo Partners)"],"Premium","0,09 Mrd. €","0,00 Mrd. €","3,3 %","+2,0 %","0,02 %","2"],["29",["Baum und Pferdgarten A/S","Dänemark","Private Equity / VC (Verdane, 51 %)"],"Premium","0,05 Mrd. €","0,00 Mrd. €","8,9 %","+5,5 %","0,01 %","1"],["30",["Molly's Collective ApS (Odd Molly & Noa Noa)","Dänemark","Privat (Kopenhagen)"],"Premium","0,02 Mrd. €","0,00 Mrd. €","5,0 %","+5,0 %","0,01 %","2"]],"details":{"LVMH Moët Hennessy Louis Vuitton":[["KONZERN-STECKBRIEF","HQ: Paris","LVMH Moët Hennessy Louis Vuitton","Weltmarktführer im Luxussegment; Fashion & Leather Goods bildet den größten Gewinnbringer.","Mitarbeitende","215.000","Rechtsform","SE (Börsennotiert)","Primärquelle: LVMH FY Annual Report / Universal Registration Document"],[["Givenchy / Kenzo / Übrige Sparten","Schätzung","31,51 Mrd. € (39,0 %)","Couture, Watches, Cosmetics & Wines"],["Louis Vuitton","Schätzung","25,05 Mrd. € (31,0 %)","Ultra-Luxury Leather & RTW"],["Christian Dior","Schätzung","12,12 Mrd. € (15,0 %)","Haute Couture & Luxury"],["Fendi","Schätzung","4,04 Mrd. € (5,0 %)","Italian Luxury & Fur/Leather"],["Celine","Schätzung","3,23 Mrd. € (4,0 %)","Parisian Ready-to-Wear"],["Loro Piana","Schätzung","2,83 Mrd. € (3,5 %)","Quiet Luxury & Cashmere"],["Loewe","Schätzung","2,02 Mrd. € (2,5 %)","Spanish Craft Luxury"]]],"Inditex Group":[["KONZERN-STECKBRIEF","HQ: Arteixo (A Coruña)","Inditex Group","Branchenführende Profitabilität im Volumensegment durch extrem schnelle Lieferketten und Bestandssteuerung.","Mitarbeitende","162.000","Rechtsform","S.A. (Börsennotiert)","Primärquelle: Inditex Consolidated Annual Accounts (CNMV Filing)"],[["Zara (inkl. Zara Home)","Berichtet","27,78 Mrd. € (72,0 %)· EBIT 5,56 Mrd. €","Core Fast Fashion & Living"],["Bershka","Berichtet","2,93 Mrd. € (7,6 %)· EBIT 0,52 Mrd. €","Young Fashion / Street"],["Stradivarius","Berichtet","2,66 Mrd. € (6,9 %)· EBIT 0,56 Mrd. €","Young Womenswear"],["Pull&Bear","Berichtet","2,47 Mrd. € (6,4 %)· EBIT 0,44 Mrd. €","Youth / Casualwear"],["Massimo Dutti","Berichtet","1,93 Mrd. € (5,0 %)· EBIT 0,35 Mrd. €","Smart Casual / Upper Mainstream"],["Oysho","Berichtet","0,83 Mrd. € (2,1 %)· EBIT 0,15 Mrd. €","Athleisure & Lingerie"]]],"adidas AG":[["KONZERN-STECKBRIEF","HQ: Herzogenaurach","adidas AG","Starke Erholung im Lifestyle-Bereich (Terrace-Modelle) sowie solide Performance-Umsätze.","Mitarbeitende","62.000","Rechtsform","AG (Börsennotiert)","Primärquelle: adidas AG Geschäftsbericht / Investor Relations"],[["adidas Performance","Schätzung","11,90 Mrd. € (48,0 %)","Running, Football & Training"],["adidas Originals","Schätzung","10,91 Mrd. € (44,0 %)","Lifestyle & Heritage Sneakers/Apparel"],["Terrex","Schätzung","1,24 Mrd. € (5,0 %)","Outdoor & Trail"],["Y-3 (Yohji Yamamoto)","Schätzung","0,74 Mrd. € (3,0 %)","Avantgarde Luxury Sportswear"]]],"Compagnie Financière Richemont":[["KONZERN-STECKBRIEF","HQ: Bellevue (Genf)","Compagnie Financière Richemont","Dominiert durch Schmuck-Maisons, ergänzt um hochkarätige Mode- und Accessoire-Häuser.","Mitarbeitende","38.000","Rechtsform","SA (Börsennotiert)","Primärquelle: Richemont Annual Report & Accounts (SIX Swiss Exchange)"],[["Cartier & Van Cleef (Jewellery)","Berichtet","15,41 Mrd. € (72,0 %)","High Jewellery & Watches"],["Montblanc & Dunhill","Schätzung","2,14 Mrd. € (10,0 %)","Luxury Menswear & Leather Goods"],["Delvaux & Peter Millar","Schätzung","1,71 Mrd. € (8,0 %)","Heritage Leather & Luxury Sportswear"],["Chloé","Schätzung","1,28 Mrd. € (6,0 %)","French Luxury Ready-to-Wear"],["Alaïa","Schätzung","0,86 Mrd. € (4,0 %)","Sculptural Couture & RTW"]]],"H&M Group (Hennes & Mauritz)":[["KONZERN-STECKBRIEF","HQ: Stockholm","H&M Group (Hennes & Mauritz)","Multibrand-Konzern mit Fokus auf Margensteigerung. 2025 wurden alle stationären Monki-Filialen geschlossen und digital in Weekday integriert; Sellpy wird als mehrheitlich gehaltene Re-Commerce-Tochter konsolidiert.","Mitarbeitende","143.000","Rechtsform","AB (Börsennotiert)","Primärquelle: H&M Group Annual & Sustainability Report 2025 (228,3 Mrd. SEK Umsatz; 18,4 Mrd. SEK EBIT)"],[["H&M (inkl. H&M Home, Move & Beauty)","Schätzung","16,89 Mrd. € (82,0 %)","Core High-Street Fashion, Activewear & Living"],["COS","Schätzung","1,65 Mrd. € (8,0 %)","Minimalist Contemporary"],["& Other Stories","Schätzung","0,72 Mrd. € (3,5 %)","Elevated Womenswear"],["Arket","Schätzung","0,52 Mrd. € (2,5 %)","Nordic Modern Lifestyle"],["Weekday (inkl. Monki digital)","Schätzung","0,52 Mrd. € (2,5 %)","Youth, Denim & Streetwear"],["Sellpy (Mehrheitsbeteiligung)","Schätzung","0,31 Mrd. € (1,5 %)","Circular Re-Commerce & Second-Hand Plattform"]]],"Chanel Limited":[["KONZERN-STECKBRIEF","HQ: Paris / London","Chanel Limited","Umsatz ca. 19,3 Mrd. USD; im Privatbesitz der Familie Wertheimer mit außergewöhnlicher Preissetzungsmacht.","Mitarbeitende","36.500","Rechtsform","Ltd. (Privat)","Primärquelle: Chanel Limited Annual Financial Results Press Release"],[["Chanel Fashion & Leather","Schätzung","11,10 Mrd. € (62,0 %)","Haute Couture, RTW & Handbags"],["Chanel Fragrance & Beauty","Schätzung","5,01 Mrd. € (28,0 %)","Luxury Cosmetics & Perfumes"],["Chanel Watches & Fine Jewelry","Schätzung","1,79 Mrd. € (10,0 %)","High Horology & Jewelry"]]],"Kering S.A.":[["KONZERN-STECKBRIEF","HQ: Paris","Kering S.A.","Transformationsphase bei Flaggschiff-Marke Gucci belastet Umsatz und Marge; Bottega Veneta resilient.","Mitarbeitende","47.000","Rechtsform","S.A. (Börsennotiert)","Primärquelle: Kering Financial Document / Annual Results"],[["Gucci","Berichtet","7,65 Mrd. € (45,0 %)· EBIT 1,61 Mrd. €","Italian Luxury Flagship"],["Yves Saint Laurent","Berichtet","2,88 Mrd. € (17,0 %)· EBIT 0,59 Mrd. €","Parisian Luxury & Leather"],["Balenciaga","Schätzung","1,89 Mrd. € (11,0 %)","Avantgarde Luxury Streetwear"],["Kering Eyewear & Boucheron","Berichtet","1,94 Mrd. € (11,0 %)· EBIT 0,28 Mrd. €","Eyewear & High Jewelry"],["Bottega Veneta","Berichtet","1,71 Mrd. € (10,0 %)· EBIT 0,26 Mrd. €","Artisanal Intrecciato Luxury"],["Alexander McQueen & Brioni","Schätzung","1,03 Mrd. € (6,0 %)","British Couture & Italian Tailoring"]]],"Hermès International":[["KONZERN-STECKBRIEF","HQ: Paris","Hermès International","Höchste EBIT-Marge der globalen Modebranche dank extremer Angebotsverknappung und Handwerkskunst.","Mitarbeitende","25.100","Rechtsform","SCA (Börsennotiert)","Primärquelle: Hermès International Universal Registration Document"],[["Hermès Leather Goods & Saddlery","Berichtet","6,54 Mrd. € (43,0 %)","Birkin, Kelly & Bespoke Leather"],["Hermès Ready-to-Wear & Accessories","Berichtet","4,41 Mrd. € (29,0 %)","Ultra-Luxury Apparel & Shoes"],["Hermès Watches, Perfume & Home","Berichtet","3,19 Mrd. € (21,0 %)","Horology, Beauty & Art de Vivre"],["Hermès Silk & Textiles","Berichtet","1,06 Mrd. € (7,0 %)","Iconic Carrés & Cashmere"]]],"Otto Group (Retail & Fashion)":[["KONZERN-STECKBRIEF","HQ: Hamburg","Otto Group (Retail & Fashion)","Führender europäischer Handels- und Dienstleistungskonzern mit starkem Fokus auf Plattform- und Vertikalmarken.","Mitarbeitende","38.500","Rechtsform","GmbH & Co. KG (Privat)","Primärquelle: Otto Group Konzernabschluss / Bundesanzeiger"],[["OTTO Plattform (Fashion & Lifestyle)","Schätzung","6,90 Mrd. € (46,0 %)","Multi-Brand E-Commerce"],["Crate & Barrel / Services","Schätzung","4,35 Mrd. € (29,0 %)","Home & Logistics (Hermes)"],["bonprix","Berichtet","1,95 Mrd. € (13,0 %)","Vertikaler Value-Fashion-Anbieter"],["Witt-Gruppe","Berichtet","1,20 Mrd. € (8,0 %)","Best-Ager Apparel Specialist"],["Lascana","Schätzung","0,60 Mrd. € (4,0 %)","Lingerie & Swimwear"]]],"Zalando SE (inkl. About You)":[["KONZERN-STECKBRIEF","HQ: Berlin","Zalando SE (inkl. About You)","Wachstumsschub durch B2B-Logistik (ZEOS) und Integration von About You (seit Juli 2025).","Mitarbeitende","16.800","Rechtsform","SE (Börsennotiert)","Primärquelle: Zalando SE Geschäftsbericht (Deutsche Börse)"],[["Zalando Fashion Store","Schätzung","9,32 Mrd. € (74,0 %)","Pan-European Multi-Brand Platform"],["ABOUT YOU","Schätzung","1,89 Mrd. € (15,0 %)","Discovery-led Gen-Z Fashion Platform"],["Zalando Lounge","Schätzung","1,01 Mrd. € (8,0 %)","Off-Price Shopping Club"],["ZEOS & Highsnobiety","Schätzung","0,38 Mrd. € (3,0 %)","B2B E-Commerce OS & Luxury Media"]]],"Primark (Associated British Foods)":[["KONZERN-STECKBRIEF","HQ: Dublin / London","Primark (Associated British Foods)","Umsatz ca. 9,49 Mrd. GBP; stationärer Value-Marktführer mit Click & Collect-Expansion.","Mitarbeitende","80.000","Rechtsform","plc (Börsennotiert)","Primärquelle: Associated British Foods plc Annual Report (Retail Segment)"],[["Primark Womenswear & Essentials","Schätzung","6,27 Mrd. € (56,0 %)","Ultra-Value High-Street Apparel"],["Primark Menswear & Kidswear","Schätzung","3,47 Mrd. € (31,0 %)","Family Everyday Basics"],["Primark Home & Beauty","Schätzung","1,46 Mrd. € (13,0 %)","Lifestyle & Licensing"]]],"PUMA SE":[["KONZERN-STECKBRIEF","HQ: Herzogenaurach","PUMA SE","Herausforderndes Übergangsjahr mit Restrukturierung, Währungsgegenwind und Lagerbereinigungen.","Mitarbeitende","21.000","Rechtsform","SE (Börsennotiert)","Primärquelle: PUMA SE Geschäftsbericht / Investor Relations"],[["PUMA Footwear","Berichtet","4,67 Mrd. € (53,0 %)","Performance & Sportstyle Sneakers"],["PUMA Apparel","Berichtet","2,82 Mrd. € (32,0 %)","Teamwear, Running & Streetwear"],["PUMA Accessories & Cobra Golf","Berichtet","1,32 Mrd. € (15,0 %)","Bags, Equipment & Golf"]]],"C&A Europe (COFRA Holding)":[["KONZERN-STECKBRIEF","HQ: Düsseldorf / Zug","C&A Europe (COFRA Holding)","Umfassende Modernisierung des europäischen Filialnetzes und Fokus auf preisbewusste Familienmode.","Mitarbeitende","27.000","Rechtsform","AG / GmbH & Co. KG","Primärquelle: COFRA Holding / C&A Europe Unternehmensberichte & Schätzungen"],[["C&A Core & Clockhouse","Schätzung","4,99 Mrd. € (78,0 %)","Everyday Family & Young Fashion"],["Yessica & Angelo Litrico","Schätzung","0,96 Mrd. € (15,0 %)","Mainstream Women & Menswear"],["Rodeo Sport & Baby Club","Schätzung","0,45 Mrd. € (7,0 %)","Activewear & Kidswear"]]],"Prada Group":[["KONZERN-STECKBRIEF","HQ: Mailand","Prada Group","Überdurchschnittliches Wachstum getrieben durch Miu Miu und starke Markenbegehrlichkeit von Prada.","Mitarbeitende","15.200","Rechtsform","S.p.A. (Börsennotiert)","Primärquelle: Prada S.p.A. Annual Report (HKEX Filing)"],[["Prada","Berichtet","3,96 Mrd. € (73,0 %)","Intellectual Italian Luxury"],["Miu Miu","Berichtet","1,23 Mrd. € (24,0 %)","Avantgarde Youth Luxury"],["Church's & Car Shoe","Berichtet","0,11 Mrd. € (3,0 %)","Heritage British & Italian Footwear"]]],"Bestseller A/S":[["KONZERN-STECKBRIEF","HQ: Brande","Bestseller A/S","Größter dänischer Modekonzern im Besitz der Familie Holch Povlsen (Heartland A/S). Rekordumsatz von 39,8 Mrd. DKK in FY 2025/26; strategische Erweiterung des Portfolios um Topshop, JJXX Kids und Hypedrop.","Mitarbeitende","25.000","Rechtsform","A/S (Privat)","Primärquelle: BESTSELLER Annual Report FY 2025/26 (39,8 Mrd. DKK Umsatz; 5,94 Mrd. DKK EBT)"],[["JACK & JONES (inkl. JJXX)","Schätzung","1,55 Mrd. € (29,0 %)","Menswear, Denim, Street & Young Womenswear"],["ONLY (inkl. ONLY & SONS)","Schätzung","1,39 Mrd. € (26,0 %)","Young Denim, Womenswear & Menswear"],["VERO MODA","Schätzung","0,96 Mrd. € (18,0 %)","Core Mainstream Womenswear"],["NAME IT","Schätzung","0,48 Mrd. € (9,0 %)","Kidswear & Baby Apparel (0–16 Jahre)"],["SELECTED (Femme / Homme)","Schätzung","0,37 Mrd. € (7,0 %)","Nordic Smart Casual & Tailoring"],["VILA & OBJECT","Schätzung","0,24 Mrd. € (4,5 %)","Feminine Contemporary & Scandi Fashion"],["PIECES, NOISY MAY, JDY & Y.A.S","Schätzung","0,24 Mrd. € (4,5 %)","Accessories, Edgy Denim, Essentials & Occasion"],["MAMALICIOUS & TOPSHOP","Schätzung","0,11 Mrd. € (2,0 %)","Maternity Wear & British High-Street Heritage"]]],"HUGO BOSS AG":[["KONZERN-STECKBRIEF","HQ: Metzingen","HUGO BOSS AG","Erfolgreiche Zwei-Marken-Strategie (BOSS für Tailoring/24-7 Lifestyle, HUGO für Gen Z).","Mitarbeitende","18.700","Rechtsform","AG (Börsennotiert)","Primärquelle: HUGO BOSS AG Geschäftsbericht (Prime Standard)"],[["BOSS Menswear","Berichtet","3,31 Mrd. € (77,0 %)","Premium Tailoring, Smart Casual & Athleisure"],["HUGO","Berichtet","0,70 Mrd. € (16,0 %)","Trend-driven Gen-Z & Denim Line"],["BOSS Womenswear","Berichtet","0,30 Mrd. € (7,0 %)","Modern Business & Elevated Casual"]]],"Mango (Punto Fa S.L.)":[["KONZERN-STECKBRIEF","HQ: Palau-solità i Plegamans (Barcelona)","Mango (Punto Fa S.L.)","Rekordumsätze und internationale Flagship-Expansion (USA, UK, DACH) mit mediterraner Design-Handschrift.","Mitarbeitende","16.400","Rechtsform","S.L. (Privat)","Primärquelle: Mango (Punto Fa S.L.) Annual Sustainability & Financial Report"],[["Mango Woman","Berichtet","2,64 Mrd. € (79,0 %)","Mediterranean Contemporary Womenswear"],["Mango Man","Berichtet","0,40 Mrd. € (12,0 %)","Smart Casual Menswear"],["Mango Kids, Teen & Home","Berichtet","0,30 Mrd. € (9,0 %)","Youth Apparel & Interior"]]],"Moncler Group":[["KONZERN-STECKBRIEF","HQ: Mailand","Moncler Group","Branchenführende Direct-to-Consumer-Quote (>85%) sorgt für herausragende operative Margen.","Mitarbeitende","7.900","Rechtsform","S.p.A. (Börsennotiert)","Primärquelle: Moncler S.p.A. Consolidated Financial Statements (Borsa Italiana)"],[["Moncler","Berichtet","2,71 Mrd. € (87,0 %)· EBIT 0,85 Mrd. €","Luxury Outerwear & Alpine Lifestyle"],["Stone Island","Berichtet","0,40 Mrd. € (13,0 %)· EBIT 0,07 Mrd. €","Technical Sportswear & Garment Dyeing"]]],"Giorgio Armani Group":[["KONZERN-STECKBRIEF","HQ: Mailand","Giorgio Armani Group","Hohe Eigeninvestitionen in Stores und Markenarchitektur drücken kurzfristig auf die operative Marge.","Mitarbeitende","9.200","Rechtsform","S.p.A. (Privat)","Primärquelle: Giorgio Armani S.p.A. Bilancio Consolidato (Camera di Commercio)"],[["Emporio Armani","Schätzung","1,03 Mrd. € (44,0 %)","Contemporary Luxury & Tailoring"],["Giorgio Armani & Privé","Schätzung","0,80 Mrd. € (34,0 %)","Iconic Italian Luxury & Couture"],["A|X Armani Exchange","Schätzung","0,52 Mrd. € (22,0 %)","Urban Youth Diffusion Line"]]],"OTB Group (Only The Brave)":[["KONZERN-STECKBRIEF","HQ: Breganze (Vicenza)","OTB Group (Only The Brave)","Italienische Avantgarde-Luxusgruppe; Maison Margiela wächst zweistellig, während das Großhandelsgeschäft nachgibt.","Mitarbeitende","7.200","Rechtsform","S.p.A. (Privat)","Primärquelle: OTB Group Consolidated Financial Statements & Press Release"],[["Diesel","Schätzung","0,70 Mrd. € (39,0 %)","Premium Denim & Urban Lifestyle"],["Maison Margiela","Schätzung","0,50 Mrd. € (28,0 %)","Conceptual Parisian Couture & RTW"],["Marni & Viktor&Rolf","Schätzung","0,31 Mrd. € (17,0 %)","Artisanal Luxury & Avantgarde"],["Jil Sander","Schätzung","0,29 Mrd. € (16,0 %)","Minimalist German-Italian Luxury"]]],"Brunello Cucinelli S.p.A.":[["KONZERN-STECKBRIEF","HQ: Solomeo (Perugia)","Brunello Cucinelli S.p.A.","Paradebeispiel für \"Quiet Luxury\" und Cashmere-Handwerkskunst mit konstant zweistelligem Wachstum.","Mitarbeitende","3.100","Rechtsform","S.p.A. (Börsennotiert)","Primärquelle: Brunello Cucinelli S.p.A. Annual Financial Report"],[["Brunello Cucinelli Womenswear","Schätzung","0,69 Mrd. € (54,0 %)","Humanistic Cashmere & Tailoring"],["Brunello Cucinelli Menswear","Schätzung","0,52 Mrd. € (41,0 %)","Sartorial Italian Menswear"],["Brunello Cucinelli Lifestyle & Eyewear","Schätzung","0,06 Mrd. € (5,0 %)","Home & Luxury Accessories"]]],"Vinted Group":[["KONZERN-STECKBRIEF","HQ: Vilnius","Vinted Group","Europas führender C2C-Second-Hand-Marktplatz (8 Mrd. € Bewertung). Das gehandelte Brutto-Warenvolumen (GMV) erreichte 2025 rund 10,8 Mrd. € (+47 % YoY); im Konzernvergleich wird der bilanzierte Plattform-Umsatz (1,12 Mrd. € aus Käuferschutz, Logistik & Services) angesetzt.","Mitarbeitende","2.200","Rechtsform","UAB (Privat)","Primärquelle: Vinted Group Audited Financial Results 2025 (1,12 Mrd. € Umsatz; 10,8 Mrd. € GMV; 151 Mio. € Adj. EBITDA)"],[["Vinted Marketplace (inkl. Rebelle & Trendsales)","Schätzung","0,92 Mrd. € (82,0 %)","C2C & Luxury Second-Hand Fashion Plattform"],["Vinted Go","Schätzung","0,15 Mrd. € (13,0 %)","Pan-European PUDO & Locker Logistics Network"],["Vinted Pay","Schätzung","0,06 Mrd. € (5,0 %)","Embedded Payments & Escrow Services"]]],"Lindex Group plc (Lindex & Stockmann)":[["KONZERN-STECKBRIEF","HQ: Helsinki / Göteborg","Lindex Group plc (Lindex & Stockmann)","Ehemals Stockmann plc; 2024 umfirmiert nach der deutlich größeren Modetochter Lindex (68 % Konzernanteil, >22 % Digitalquote) und den Stockmann-Warenhäusern in Finnland und dem Baltikum.","Mitarbeitende","5.940","Rechtsform","plc (Börsennotiert)","Primärquelle: Lindex Group plc Annual Report 2025 (952,3 Mio. € Umsatz; 69,5 Mio. € Adj. EBIT)"],[["Lindex (Womenswear, Lingerie & Kids)","Berichtet","0,65 Mrd. € (68,0 %)· EBIT 0,07 Mrd. €","Nordic High-Street Fashion & Lingerie (Göteborg)"],["Stockmann Department Stores","Berichtet","0,31 Mrd. € (32,0 %)· EBIT 0,00 Mrd. €","Premium Multi-Brand Retail & Omnichannel (Helsinki/Baltikum)"]]],"DK Company A/S":[["KONZERN-STECKBRIEF","HQ: Ikast","DK Company A/S","Multi-Brand-Konzern mit über 20 Marken in drei Divisionen (Ikast, Kopenhagen, Vejle) sowie eigenen Retail-Ketten (Companys, b.young, Fransa). Stark gewachsen durch Zukäufe (u. a. Wood Wood und ehemalige IC-Group-Marken).","Mitarbeitende","2.400","Rechtsform","A/S (Privat)","Primärquelle: DK Company A/S Annual Report FY 2025 (5,6 Mrd. DKK Umsatz; 447 Mio. DKK EBIT)"],[["InWear, Part Two & Matinique","Schätzung","0,17 Mrd. € (22,0 %)","Copenhagen Contemporary & Smart Menswear (ex IC Group)"],["Fransa, b.young & ICHI","Schätzung","0,13 Mrd. € (17,0 %)","Accessible High-Street & Young Womenswear"],["Gestuz & Karen by Simonsen","Schätzung","0,12 Mrd. € (16,0 %)","Modern Scandi Designer & Elevated Womenswear"],["Kaffe, Kaffe Curve & Cream","Schätzung","0,11 Mrd. € (15,0 %)","Feminine Nordic Mainstream & Curve"],["Blend, Solid & Casual Friday","Schätzung","0,10 Mrd. € (13,0 %)","Menswear, Denim & Urban Casual"],["Saint Tropez & Soaked in Luxury","Schätzung","0,07 Mrd. € (9,0 %)","Fast-Turnaround Feminine Fashion"],["Wood Wood, Pulz Jeans, Culture & BON’A PARTE","Schätzung","0,06 Mrd. € (8,0 %)","Urban Streetwear, Denim & Direct-to-Consumer"]]],"Acne Studios Holding AB":[["KONZERN-STECKBRIEF","HQ: Stockholm","Acne Studios Holding AB","Gegründet von Jonny Johansson; eines der international erfolgreichsten unabhängigen skandinavischen Luxus- und Contemporary-Häuser mit starker Direct-to-Consumer-Präsenz in Paris, New York, Tokio und Seoul.","Mitarbeitende","850","Rechtsform","AB (Privat)","Primärquelle: Acne Studios Holding AB Jahresabschluss (Bolagsverket / ~315,6 Mio. USD Umsatz)"],[["Acne Studios Ready-to-Wear & Denim","Schätzung","0,20 Mrd. € (66,0 %)","Avantgarde Scandinavian Luxury & Blå Konst Denim"],["Acne Studios Leather Goods, Shoes & Accessories","Schätzung","0,10 Mrd. € (34,0 %)","Musubi Bags, Scarves & Footwear"]]],"GANNI A/S":[["KONZERN-STECKBRIEF","HQ: Kopenhagen","GANNI A/S","Kopenhagener Contemporary-Pionier („Scandi 2.0“). Mehrheitlich im Besitz der auf Konsumgüter/Luxus spezialisierten PE-Gesellschaft L Catterton (51 %, LVMH-nahes Ökosystem), operativ und kreativ geführt durch das Gründer-Ehepaar Nicolaj & Ditte Reffstrup (49 %).","Mitarbeitende","450","Rechtsform","A/S (PE-Mehrheit)","Primärquelle: Erhvervsstyrelsen (CVR Dänemark) / GANNI A/S Annual Report (~1,1 Mrd. DKK Umsatz)"],[["GANNI Ready-to-Wear & Denim","Schätzung","0,11 Mrd. € (72,0 %)","Copenhagen Contemporary Womenswear"],["GANNI Shoes, Bags & Accessories","Schätzung","0,04 Mrd. € (28,0 %)","Buckle Ballerinas, Bou Bags & Knit Accessories"]]],"IC Group A/S":[["KONZERN-STECKBRIEF","HQ: Hørsholm / Kopenhagen","IC Group A/S","Ehemals börsennotierter dänischer Modekonzern (bis zum Delisting durch Friheden Invest). Nach dem Verkauf von Peak Performance (an Amer Sports) sowie InWear, Matinique, Part Two und Saint Tropez (an DK Company) fungiert IC Group heute als fokussierte Holding für zwei skandinavische Premium-Marken.","Mitarbeitende","380","Rechtsform","A/S (Privat)","Primärquelle: IC Group A/S Annual Report 2024/25 & Tochterabschlüsse"],[["Tiger of Sweden","Berichtet","0,08 Mrd. € (68,0 %)· EBIT -0,00 Mrd. €","Scandinavian Tailoring & Contemporary Luxury (Stockholm)"],["By Malene Birger","Berichtet","0,04 Mrd. € (32,0 %)· EBIT 0,00 Mrd. €","Modern Bohemian Luxury Womenswear (Kopenhagen)"]]],"Scandinavian Heritage (Oscar Jacobson & Filippa K)":[["KONZERN-STECKBRIEF","HQ: Borås / Stockholm","Scandinavian Heritage (Oscar Jacobson & Filippa K)","Im Mai 2025 übernahm der schwedische Menswear-Spezialist Oscar Jacobson die Minimalismus-Marke Filippa K von Mellby Gård. Unter dem Dach von Scandinavian Heritage entsteht eine skandinavische Premium-Gruppe mit rund 1 Mrd. SEK Jahresumsatz.","Mitarbeitende","420","Rechtsform","AB (Privat)","Primärquelle: Bolagsverket Jahresabschlüsse (Filippa K AB ~436 Mio. SEK; Oscar Jacobson AB ~550 Mio. SEK)"],[["Oscar Jacobson","Schätzung","0,05 Mrd. € (55,0 %)","Swedish Heritage Tailoring & Golf/Casual Menswear (Borås)"],["Filippa K","Berichtet","0,04 Mrd. € (45,0 %)","Scandinavian Minimalist Luxury & Circular Fashion (Stockholm)"]]],"Baum und Pferdgarten A/S":[["KONZERN-STECKBRIEF","HQ: Kopenhagen","Baum und Pferdgarten A/S","1999 von Rikke Baumgarten und Helle Hestehave in Kopenhagen gegründet. Seit 2019 hält der nordeuropäische Wachstumsfonds Verdane (Verdane Edda) 51 % der Anteile, während die beiden Gründerinnen weiterhin 49 % halten und das Design verantworten.","Mitarbeitende","130","Rechtsform","A/S (PE-Mehrheit)","Primärquelle: Erhvervsstyrelsen (CVR Dänemark) / Baum und Pferdgarten A/S Jahresabschluss (~335 Mio. DKK)"],[["Baum und Pferdgarten","Berichtet","0,05 Mrd. € (100,0 %)· EBIT 0,00 Mrd. €","Playful Scandinavian Contemporary Womenswear"]]],"Molly's Collective ApS (Odd Molly & Noa Noa)":[["KONZERN-STECKBRIEF","HQ: Kopenhagen","Molly's Collective ApS (Odd Molly & Noa Noa)","Kopenhagener Markenplattform, die nach den jeweiligen Insolvenzen die Markenrechte und den Neustart der schwedischen Boho-Marke Odd Molly sowie der dänischen Traditionsmarke Noa Noa (inkl. Noa Noa Miniature) bündelt.","Mitarbeitende","65","Rechtsform","ApS (Privat)","Primärquelle: Erhvervsstyrelsen (CVR Dänemark) & Marken-Relaunch-Berichte (Schätzung)"],[["Odd Molly","Schätzung","0,01 Mrd. € (52,0 %)","Swedish Bohemian-Chic Womenswear & Knitwear"],["Noa Noa (inkl. Noa Noa Miniature)","Schätzung","0,01 Mrd. € (48,0 %)","Danish Feminine Contemporary & Kidswear"]]]},"brands":[["Givenchy / Kenzo / Übrige Sparten","Couture, Watches, Cosmetics & Wines","LVMH Moët Hennessy Louis Vuitton","Schätzung","n. v.","n. v.","n. v.","~31,51 Mrd. €"],["Zara (inkl. Zara Home)","Core Fast Fashion & Living","Inditex Group","Offiziell (Bericht)","+6,6 %","20,0 %","5,56 Mrd. €","27,78 Mrd. €"],["Louis Vuitton","Ultra-Luxury Leather & RTW","LVMH Moët Hennessy Louis Vuitton","Schätzung","n. v.","n. v.","n. v.","~25,05 Mrd. €"],["H&M (inkl. H&M Home, Move & Beauty)","Core High-Street Fashion, Activewear & Living","H&M Group (Hennes & Mauritz)","Schätzung","n. v.","n. v.","n. v.","~16,89 Mrd. €"],["Cartier & Van Cleef (Jewellery)","High Jewellery & Watches","Compagnie Financière Richemont","Offiziell (Bericht)","n. v.","n. v.","n. v.","15,41 Mrd. €"],["Christian Dior","Haute Couture & Luxury","LVMH Moët Hennessy Louis Vuitton","Schätzung","n. v.","n. v.","n. v.","~12,12 Mrd. €"],["adidas Performance","Running, Football & Training","adidas AG","Schätzung","n. v.","n. v.","n. v.","~11,90 Mrd. €"],["Chanel Fashion & Leather","Haute Couture, RTW & Handbags","Chanel Limited","Schätzung","n. v.","n. v.","n. v.","~11,10 Mrd. €"],["adidas Originals","Lifestyle & Heritage Sneakers/Apparel","adidas AG","Schätzung","n. v.","n. v.","n. v.","~10,91 Mrd. €"],["Zalando Fashion Store","Pan-European Multi-Brand Platform","Zalando SE (inkl. About You)","Schätzung","n. v.","n. v.","n. v.","~9,32 Mrd. €"],["Gucci","Italian Luxury Flagship","Kering S.A.","Offiziell (Bericht)","-21,0 %","21,0 %","1,61 Mrd. €","7,65 Mrd. €"],["OTTO Plattform (Fashion & Lifestyle)","Multi-Brand E-Commerce","Otto Group (Retail & Fashion)","Schätzung","n. v.","n. v.","n. v.","~6,90 Mrd. €"],["Hermès Leather Goods & Saddlery","Birkin, Kelly & Bespoke Leather","Hermès International","Offiziell (Bericht)","n. v.","n. v.","n. v.","6,54 Mrd. €"],["Primark Womenswear & Essentials","Ultra-Value High-Street Apparel","Primark (Associated British Foods)","Schätzung","n. v.","n. v.","n. v.","~6,27 Mrd. €"],["Chanel Fragrance & Beauty","Luxury Cosmetics & Perfumes","Chanel Limited","Schätzung","n. v.","n. v.","n. v.","~5,01 Mrd. €"],["C&A Core & Clockhouse","Everyday Family & Young Fashion","C&A Europe (COFRA Holding)","Schätzung","n. v.","n. v.","n. v.","~4,99 Mrd. €"],["PUMA Footwear","Performance & Sportstyle Sneakers","PUMA SE","Offiziell (Bericht)","n. v.","n. v.","n. v.","4,67 Mrd. €"],["Hermès Ready-to-Wear & Accessories","Ultra-Luxury Apparel & Shoes","Hermès International","Offiziell (Bericht)","n. v.","n. v.","n. v.","4,41 Mrd. €"],["Crate & Barrel / Services","Home & Logistics (Hermes)","Otto Group (Retail & Fashion)","Schätzung","n. v.","n. v.","n. v.","~4,35 Mrd. €"],["Fendi","Italian Luxury & Fur/Leather","LVMH Moët Hennessy Louis Vuitton","Schätzung","n. v.","n. v.","n. v.","~4,04 Mrd. €"],["Prada","Intellectual Italian Luxury","Prada Group","Offiziell (Bericht)","+4,0 %","n. v.","n. v.","3,96 Mrd. €"],["Primark Menswear & Kidswear","Family Everyday Basics","Primark (Associated British Foods)","Schätzung","n. v.","n. v.","n. v.","~3,47 Mrd. €"],["BOSS Menswear","Premium Tailoring, Smart Casual & Athleisure","HUGO BOSS AG","Offiziell (Bericht)","+3,0 %","n. v.","n. v.","3,31 Mrd. €"],["Celine","Parisian Ready-to-Wear","LVMH Moët Hennessy Louis Vuitton","Schätzung","n. v.","n. v.","n. v.","~3,23 Mrd. €"],["Hermès Watches, Perfume & Home","Horology, Beauty & Art de Vivre","Hermès International","Offiziell (Bericht)","n. v.","n. v.","n. v.","3,19 Mrd. €"],["Bershka","Young Fashion / Street","Inditex Group","Offiziell (Bericht)","+11,8 %","17,7 %","0,52 Mrd. €","2,93 Mrd. €"],["Yves Saint Laurent","Parisian Luxury & Leather","Kering S.A.","Offiziell (Bericht)","-9,0 %","20,5 %","0,59 Mrd. €","2,88 Mrd. €"],["Loro Piana","Quiet Luxury & Cashmere","LVMH Moët Hennessy Louis Vuitton","Schätzung","n. v.","n. v.","n. v.","~2,83 Mrd. €"],["PUMA Apparel","Teamwear, Running & Streetwear","PUMA SE","Offiziell (Bericht)","n. v.","n. v.","n. v.","2,82 Mrd. €"],["Moncler","Luxury Outerwear & Alpine Lifestyle","Moncler Group","Offiziell (Bericht)","+8,0 %","31,4 %","0,85 Mrd. €","2,71 Mrd. €"],["Stradivarius","Young Womenswear","Inditex Group","Offiziell (Bericht)","+14,1 %","21,1 %","0,56 Mrd. €","2,66 Mrd. €"],["Mango Woman","Mediterranean Contemporary Womenswear","Mango (Punto Fa S.L.)","Offiziell (Bericht)","+7,0 %","n. v.","n. v.","2,64 Mrd. €"],["Pull&Bear","Youth / Casualwear","Inditex Group","Offiziell (Bericht)","+4,6 %","17,8 %","0,44 Mrd. €","2,47 Mrd. €"],["Montblanc & Dunhill","Luxury Menswear & Leather Goods","Compagnie Financière Richemont","Schätzung","n. v.","n. v.","n. v.","~2,14 Mrd. €"],["Loewe","Spanish Craft Luxury","LVMH Moët Hennessy Louis Vuitton","Schätzung","n. v.","n. v.","n. v.","~2,02 Mrd. €"],["bonprix","Vertikaler Value-Fashion-Anbieter","Otto Group (Retail & Fashion)","Offiziell (Bericht)","n. v.","n. v.","n. v.","1,95 Mrd. €"],["Kering Eyewear & Boucheron","Eyewear & High Jewelry","Kering S.A.","Offiziell (Bericht)","+8,0 %","14,4 %","0,28 Mrd. €","1,94 Mrd. €"],["Massimo Dutti","Smart Casual / Upper Mainstream","Inditex Group","Offiziell (Bericht)","+6,6 %","18,1 %","0,35 Mrd. €","1,93 Mrd. €"],["Balenciaga","Avantgarde Luxury Streetwear","Kering S.A.","Schätzung","n. v.","n. v.","n. v.","~1,89 Mrd. €"],["ABOUT YOU","Discovery-led Gen-Z Fashion Platform","Zalando SE (inkl. About You)","Schätzung","n. v.","n. v.","n. v.","~1,89 Mrd. €"],["Chanel Watches & Fine Jewelry","High Horology & Jewelry","Chanel Limited","Schätzung","n. v.","n. v.","n. v.","~1,79 Mrd. €"],["Delvaux & Peter Millar","Heritage Leather & Luxury Sportswear","Compagnie Financière Richemont","Schätzung","n. v.","n. v.","n. v.","~1,71 Mrd. €"],["Bottega Veneta","Artisanal Intrecciato Luxury","Kering S.A.","Offiziell (Bericht)","+6,0 %","15,2 %","0,26 Mrd. €","1,71 Mrd. €"],["COS","Minimalist Contemporary","H&M Group (Hennes & Mauritz)","Schätzung","n. v.","n. v.","n. v.","~1,65 Mrd. €"],["JACK & JONES (inkl. JJXX)","Menswear, Denim, Street & Young Womenswear","Bestseller A/S","Schätzung","n. v.","n. v.","n. v.","~1,55 Mrd. €"],["Primark Home & Beauty","Lifestyle & Licensing","Primark (Associated British Foods)","Schätzung","n. v.","n. v.","n. v.","~1,46 Mrd. €"],["ONLY (inkl. ONLY & SONS)","Young Denim, Womenswear & Menswear","Bestseller A/S","Schätzung","n. v.","n. v.","n. v.","~1,39 Mrd. €"],["PUMA Accessories & Cobra Golf","Bags, Equipment & Golf","PUMA SE","Offiziell (Bericht)","n. v.","n. v.","n. v.","1,32 Mrd. €"],["Chloé","French Luxury Ready-to-Wear","Compagnie Financière Richemont","Schätzung","n. v.","n. v.","n. v.","~1,28 Mrd. €"],["Terrex","Outdoor & Trail","adidas AG","Schätzung","n. v.","n. v.","n. v.","~1,24 Mrd. €"],["Miu Miu","Avantgarde Youth Luxury","Prada Group","Offiziell (Bericht)","+93,0 %","n. v.","n. v.","1,23 Mrd. €"],["Witt-Gruppe","Best-Ager Apparel Specialist","Otto Group (Retail & Fashion)","Offiziell (Bericht)","n. v.","n. v.","n. v.","1,20 Mrd. €"],["Hermès Silk & Textiles","Iconic Carrés & Cashmere","Hermès International","Offiziell (Bericht)","n. v.","n. v.","n. v.","1,06 Mrd. €"],["Emporio Armani","Contemporary Luxury & Tailoring","Giorgio Armani Group","Schätzung","n. v.","n. v.","n. v.","~1,03 Mrd. €"],["Alexander McQueen & Brioni","British Couture & Italian Tailoring","Kering S.A.","Schätzung","n. v.","n. v.","n. v.","~1,03 Mrd. €"],["Zalando Lounge","Off-Price Shopping Club","Zalando SE (inkl. About You)","Schätzung","n. v.","n. v.","n. v.","~1,01 Mrd. €"],["VERO MODA","Core Mainstream Womenswear","Bestseller A/S","Schätzung","n. v.","n. v.","n. v.","~0,96 Mrd. €"],["Yessica & Angelo Litrico","Mainstream Women & Menswear","C&A Europe (COFRA Holding)","Schätzung","n. v.","n. v.","n. v.","~0,96 Mrd. €"],["Vinted Marketplace (inkl. Rebelle & Trendsales)","C2C & Luxury Second-Hand Fashion Plattform","Vinted Group","Schätzung","n. v.","n. v.","n. v.","~0,92 Mrd. €"],["Alaïa","Sculptural Couture & RTW","Compagnie Financière Richemont","Schätzung","n. v.","n. v.","n. v.","~0,86 Mrd. €"],["Oysho","Athleisure & Lingerie","Inditex Group","Offiziell (Bericht)","+11,8 %","18,1 %","0,15 Mrd. €","0,83 Mrd. €"],["Giorgio Armani & Privé","Iconic Italian Luxury & Couture","Giorgio Armani Group","Schätzung","n. v.","n. v.","n. v.","~0,80 Mrd. €"],["Y-3 (Yohji Yamamoto)","Avantgarde Luxury Sportswear","adidas AG","Schätzung","n. v.","n. v.","n. v.","~0,74 Mrd. €"],["& Other Stories","Elevated Womenswear","H&M Group (Hennes & Mauritz)","Schätzung","n. v.","n. v.","n. v.","~0,72 Mrd. €"],["Diesel","Premium Denim & Urban Lifestyle","OTB Group (Only The Brave)","Schätzung","n. v.","n. v.","n. v.","~0,70 Mrd. €"],["HUGO","Trend-driven Gen-Z & Denim Line","HUGO BOSS AG","Offiziell (Bericht)","+5,0 %","n. v.","n. v.","0,70 Mrd. €"],["Brunello Cucinelli Womenswear","Humanistic Cashmere & Tailoring","Brunello Cucinelli S.p.A.","Schätzung","n. v.","n. v.","n. v.","~0,69 Mrd. €"],["Lindex (Womenswear, Lingerie & Kids)","Nordic High-Street Fashion & Lingerie (Göteborg)","Lindex Group plc (Lindex & Stockmann)","Offiziell (Bericht)","+1,3 %","11,1 %","0,07 Mrd. €","0,65 Mrd. €"],["Lascana","Lingerie & Swimwear","Otto Group (Retail & Fashion)","Schätzung","n. v.","n. v.","n. v.","~0,60 Mrd. €"],["Brunello Cucinelli Menswear","Sartorial Italian Menswear","Brunello Cucinelli S.p.A.","Schätzung","n. v.","n. v.","n. v.","~0,52 Mrd. €"],["A|X Armani Exchange","Urban Youth Diffusion Line","Giorgio Armani Group","Schätzung","n. v.","n. v.","n. v.","~0,52 Mrd. €"],["Arket","Nordic Modern Lifestyle","H&M Group (Hennes & Mauritz)","Schätzung","n. v.","n. v.","n. v.","~0,52 Mrd. €"],["Weekday (inkl. Monki digital)","Youth, Denim & Streetwear","H&M Group (Hennes & Mauritz)","Schätzung","n. v.","n. v.","n. v.","~0,52 Mrd. €"],["Maison Margiela","Conceptual Parisian Couture & RTW","OTB Group (Only The Brave)","Schätzung","n. v.","n. v.","n. v.","~0,50 Mrd. €"],["NAME IT","Kidswear & Baby Apparel (0–16 Jahre)","Bestseller A/S","Schätzung","n. v.","n. v.","n. v.","~0,48 Mrd. €"],["Rodeo Sport & Baby Club","Activewear & Kidswear","C&A Europe (COFRA Holding)","Schätzung","n. v.","n. v.","n. v.","~0,45 Mrd. €"],["Mango Man","Smart Casual Menswear","Mango (Punto Fa S.L.)","Offiziell (Bericht)","+11,0 %","n. v.","n. v.","0,40 Mrd. €"],["Stone Island","Technical Sportswear & Garment Dyeing","Moncler Group","Offiziell (Bericht)","-1,0 %","17,5 %","0,07 Mrd. €","0,40 Mrd. €"],["ZEOS & Highsnobiety","B2B E-Commerce OS & Luxury Media","Zalando SE (inkl. About You)","Schätzung","n. v.","n. v.","n. v.","~0,38 Mrd. €"],["SELECTED (Femme / Homme)","Nordic Smart Casual & Tailoring","Bestseller A/S","Schätzung","n. v.","n. v.","n. v.","~0,37 Mrd. €"],["Stockmann Department Stores","Premium Multi-Brand Retail & Omnichannel (Helsinki/Baltikum)","Lindex Group plc (Lindex & Stockmann)","Offiziell (Bericht)","-1,5 %","0,3 %","0,00 Mrd. €","0,31 Mrd. €"],["Sellpy (Mehrheitsbeteiligung)","Circular Re-Commerce & Second-Hand Plattform","H&M Group (Hennes & Mauritz)","Schätzung","n. v.","n. v.","n. v.","~0,31 Mrd. €"],["Marni & Viktor&Rolf","Artisanal Luxury & Avantgarde","OTB Group (Only The Brave)","Schätzung","n. v.","n. v.","n. v.","~0,31 Mrd. €"],["BOSS Womenswear","Modern Business & Elevated Casual","HUGO BOSS AG","Offiziell (Bericht)","+4,0 %","n. v.","n. v.","0,30 Mrd. €"],["Mango Kids, Teen & Home","Youth Apparel & Interior","Mango (Punto Fa S.L.)","Offiziell (Bericht)","+8,0 %","n. v.","n. v.","0,30 Mrd. €"],["Jil Sander","Minimalist German-Italian Luxury","OTB Group (Only The Brave)","Schätzung","n. v.","n. v.","n. v.","~0,29 Mrd. €"],["VILA & OBJECT","Feminine Contemporary & Scandi Fashion","Bestseller A/S","Schätzung","n. v.","n. v.","n. v.","~0,24 Mrd. €"],["PIECES, NOISY MAY, JDY & Y.A.S","Accessories, Edgy Denim, Essentials & Occasion","Bestseller A/S","Schätzung","n. v.","n. v.","n. v.","~0,24 Mrd. €"],["Acne Studios Ready-to-Wear & Denim","Avantgarde Scandinavian Luxury & Blå Konst Denim","Acne Studios Holding AB","Schätzung","n. v.","n. v.","n. v.","~0,20 Mrd. €"],["InWear, Part Two & Matinique","Copenhagen Contemporary & Smart Menswear (ex IC Group)","DK Company A/S","Schätzung","n. v.","n. v.","n. v.","~0,17 Mrd. €"],["Vinted Go","Pan-European PUDO & Locker Logistics Network","Vinted Group","Schätzung","n. v.","n. v.","n. v.","~0,15 Mrd. €"],["Fransa, b.young & ICHI","Accessible High-Street & Young Womenswear","DK Company A/S","Schätzung","n. v.","n. v.","n. v.","~0,13 Mrd. €"],["Gestuz & Karen by Simonsen","Modern Scandi Designer & Elevated Womenswear","DK Company A/S","Schätzung","n. v.","n. v.","n. v.","~0,12 Mrd. €"],["Kaffe, Kaffe Curve & Cream","Feminine Nordic Mainstream & Curve","DK Company A/S","Schätzung","n. v.","n. v.","n. v.","~0,11 Mrd. €"],["Church's & Car Shoe","Heritage British & Italian Footwear","Prada Group","Offiziell (Bericht)","-3,0 %","n. v.","n. v.","0,11 Mrd. €"],["GANNI Ready-to-Wear & Denim","Copenhagen Contemporary Womenswear","GANNI A/S","Schätzung","n. v.","n. v.","n. v.","~0,11 Mrd. €"],["MAMALICIOUS & TOPSHOP","Maternity Wear & British High-Street Heritage","Bestseller A/S","Schätzung","n. v.","n. v.","n. v.","~0,11 Mrd. €"],["Acne Studios Leather Goods, Shoes & Accessories","Musubi Bags, Scarves & Footwear","Acne Studios Holding AB","Schätzung","n. v.","n. v.","n. v.","~0,10 Mrd. €"],["Blend, Solid & Casual Friday","Menswear, Denim & Urban Casual","DK Company A/S","Schätzung","n. v.","n. v.","n. v.","~0,10 Mrd. €"],["Tiger of Sweden","Scandinavian Tailoring & Contemporary Luxury (Stockholm)","IC Group A/S","Offiziell (Bericht)","-5,0 %","-5,3 %","-0,00 Mrd. €","0,08 Mrd. €"],["Saint Tropez & Soaked in Luxury","Fast-Turnaround Feminine Fashion","DK Company A/S","Schätzung","n. v.","n. v.","n. v.","~0,07 Mrd. €"],["Brunello Cucinelli Lifestyle & Eyewear","Home & Luxury Accessories","Brunello Cucinelli S.p.A.","Schätzung","n. v.","n. v.","n. v.","~0,06 Mrd. €"],["Wood Wood, Pulz Jeans, Culture & BON’A PARTE","Urban Streetwear, Denim & Direct-to-Consumer","DK Company A/S","Schätzung","n. v.","n. v.","n. v.","~0,06 Mrd. €"],["Vinted Pay","Embedded Payments & Escrow Services","Vinted Group","Schätzung","n. v.","n. v.","n. v.","~0,06 Mrd. €"],["Oscar Jacobson","Swedish Heritage Tailoring & Golf/Casual Menswear (Borås)","Scandinavian Heritage (Oscar Jacobson & Filippa K)","Schätzung","n. v.","n. v.","n. v.","~0,05 Mrd. €"],["Baum und Pferdgarten","Playful Scandinavian Contemporary Womenswear","Baum und Pferdgarten A/S","Offiziell (Bericht)","+5,5 %","8,9 %","0,00 Mrd. €","0,05 Mrd. €"],["GANNI Shoes, Bags & Accessories","Buckle Ballerinas, Bou Bags & Knit Accessories","GANNI A/S","Schätzung","n. v.","n. v.","n. v.","~0,04 Mrd. €"],["Filippa K","Scandinavian Minimalist Luxury & Circular Fashion (Stockholm)","Scandinavian Heritage (Oscar Jacobson & Filippa K)","Offiziell (Bericht)","n. v.","n. v.","n. v.","0,04 Mrd. €"],["By Malene Birger","Modern Bohemian Luxury Womenswear (Kopenhagen)","IC Group A/S","Offiziell (Bericht)","+2,0 %","5,7 %","0,00 Mrd. €","0,04 Mrd. €"],["Odd Molly","Swedish Bohemian-Chic Womenswear & Knitwear","Molly's Collective ApS (Odd Molly & Noa Noa)","Schätzung","n. v.","n. v.","n. v.","~0,01 Mrd. €"],["Noa Noa (inkl. Noa Noa Miniature)","Danish Feminine Contemporary & Kidswear","Molly's Collective ApS (Odd Molly & Noa Noa)","Schätzung","n. v.","n. v.","n. v.","~0,01 Mrd. €"]]}
+</script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[char]);
+const number = value => Number(String(value).replace('~','').match(/[+-]?\d+(?:,\d+)?/)?.[0].replace(',','.'));
+const fmt = (n, digits = 1) => new Intl.NumberFormat('de-DE',{minimumFractionDigits:digits,maximumFractionDigits:digits}).format(n);
+const money = (n, digits = 2) => Number.isFinite(n) ? fmt(n,digits)+' Mrd. €' : 'n. v.';
+const pct = (n, digits = 1) => Number.isFinite(n) ? fmt(n,digits)+' %' : 'n. v.';
+const normalize = s => s.toLocaleLowerCase('de').normalize('NFD').replace(/\p{Diacritic}/gu,'');
+const data = JSON.parse($('source-data').textContent);
+const companies = data.teams.map(([rank,[name,country,legal],segment,revenue,ebit,margin,yoy]) => ({
+  id:'source-'+rank, name,country,legal,segment, revenue:number(revenue),ebit:number(ebit),margin:number(margin),yoy:number(yoy),
+  owner:/venture|private equity|verdane|beteiligung/i.test(legal) ? 'investment' : /privat/i.test(legal) ? 'private' : 'listed',
+  profile:data.details[name][0], portfolio:data.details[name][1],
+  brands:data.brands.filter(row=>row[2]===name)
+}));
+const tabs = [
+  ['ranking','Konzern-Ranking & Markenportfolios'], ['market','Marktanteile & Konzentration'],
+  ['profit','Profitabilität & Margen-Cluster'], ['brands','Marken-Verzeichnis'], ['api','API-Architektur & Datenmodell']
+];
+const markets = {eu:'EU-Markt',world:'Weltmarkt',pool:'Top-Pool'};
+const limits = Object.freeze({eu:395,world:1700});
+const state = {tab:'ranking',basis:'eu',sort:'revenue',direction:-1,open:null,portfolio:'chart',group:'top',focus:'source-8',brandFilter:''};
+const total = (list,key) => list.reduce((sum,c)=>sum+(Number(c[key])||0),0);
+const sorted = (list,key,direction=-1) => [...list].sort((a,b)=>{
+  if (typeof a[key] === 'string') return direction*a[key].localeCompare(b[key],'de');
+  if (a[key] == null) return b[key] == null ? 0 : 1;
+  if (b[key] == null) return -1;
+  return direction*(a[key]-b[key]);
+});
+function selected() {
+  const query = normalize($('query').value.trim());
+  return companies.filter(c=>
+    (!$('segment').value || c.segment===$('segment').value) &&
+    (!$('country').value || c.country===$('country').value) &&
+    (!$('ownership').value || c.owner===$('ownership').value) &&
+    (!query || normalize([c.name,c.country,...c.portfolio.map(b=>b[0])].join(' ')).includes(query))
+  );
+}
+const denominator = () => state.basis==='pool' ? total(companies,'revenue') : limits[state.basis];
+const share = n => denominator()>0 ? n/denominator()*100 : 0;
+const button = (label,attrs='') => '<button type="button" '+attrs+'>'+esc(label)+'</button>';
+function fillOptions(id,items,placeholder) {
+  const el=$(id), previous=el.value;
+  el.innerHTML=(placeholder ? '<option value="">'+esc(placeholder)+'</option>' : '')+
+    [...new Set(items)].sort((a,b)=>a.localeCompare(b,'de')).map(s=>'<option>'+esc(s)+'</option>').join('');
+  if ([...el.options].some(o=>o.value===previous)) el.value=previous;
+}
+function updateSelects() {
+  fillOptions('segment',companies.map(c=>c.segment),'Alle Segmente');
+  fillOptions('country',companies.map(c=>c.country),'Alle Länder');
+}
+function renderStats(list) {
+  const revenue=total(list,'revenue'), ebit=total(list,'ebit');
+  const metrics=[
+    ['Konzernumsatz',money(revenue,1),list.length+' von '+companies.length+' Konzernen aktiv'],
+    ['Operativer Gewinn',money(ebit),'Kumuliertes EBIT'],
+    ['Ø EBIT-Marge',pct(revenue ? ebit/revenue*100 : 0),'Umsatzgewichtet'],
+    [state.basis==='pool'?'Anteil Top-Pool':'Benchmark '+markets[state.basis],pct(share(revenue)),'Basis: '+money(denominator(),state.basis==='pool'?1:0)],
+    ['Erfasste Marken',String(list.reduce((n,c)=>n+c.brands.length,0)),'Berichtete und geschätzte Werte']
+  ];
+  $('kpis').innerHTML=metrics.map(([label,value,note])=>'<div class="raised metric"><span class="label">'+esc(label)+'</span><strong>'+esc(value)+'</strong>'+
+    '<small>'+esc(note)+'</small></div>').join('');
+}
+function renderNavigation() {
+  $('benchmark').innerHTML=Object.entries(markets).map(([key,label])=>button(label+(key==='pool'?'':' ('+money(limits[key],0)+')'),
+    'data-market="'+key+'" aria-pressed="'+(key===state.basis)+'"')).join('');
+  $('tabs').innerHTML=tabs.map(([key,label])=>button(label+(key==='brands'?' ('+companies.reduce((n,c)=>n+c.brands.length,0)+')':''),
+    'data-tab="'+key+'" aria-pressed="'+(state.tab===key)+'"')).join('');
+}
+function panelTop(title,note) {
+  return '<div class="panel-top"><h2>'+esc(title)+'</h2><span class="small">'+esc(note)+'</span></div>';
+}
+const empty = text => '<p class="raised box">'+esc(text)+'</p>';
+function table(head,body,label) {
+  return '<div class="raised table-scroll" tabindex="0" role="region" aria-label="'+esc(label)+'"><table><thead><tr>'+head+'</tr></thead><tbody>'+body+'</tbody></table></div>';
+}
+function headingCell(label,key='',numeric=false) {
+  const active=state.sort===key;
+  const direction=active?(state.direction===1?'ascending':'descending'):'none';
+  return '<th scope="col"'+(numeric?' class="num"':'')+(key?' aria-sort="'+direction+'"':'')+'>'+
+    (key?button(label+(active?(state.direction===1?' ↑':' ↓'):''),'data-sort="'+key+'"'):esc(label))+'</th>';
+}
+const td = (value,cls='') => '<td class="'+cls+'">'+esc(value)+'</td>';
+function facts(items) {
+  return '<dl class="facts">'+items.map(([a,b])=>'<div><dt class="small">'+esc(a)+'</dt><dd>'+esc(b)+'</dd></div>').join('')+'</dl>';
+}
+function portfolio(c) {
+  const [title,hq,,description,,staff,,legal,source]=c.profile;
+  const items=c.portfolio.map(([brand,basis,value,category])=>
+    '<button type="button" class="brand-card" data-brand="'+esc(brand)+'"><strong>'+esc(brand)+'</strong><small>'+esc([basis,value,category].filter(Boolean).join(' · '))+'</small></button>').join('');
+  const chartMode=state.portfolio==='chart' && c.portfolio.some(b=>b[2]?.includes('%'));
+  return '<div class="detail-grid"><article class="raised box"><span class="label">'+esc(title)+'</span><h3>'+esc(c.name)+'</h3>'+
+    (hq?'<p class="small">'+esc(hq)+'</p>':'')+'<p>'+esc(description)+'</p>'+facts([['Mitarbeitende',staff],['Rechtsform',legal]])+
+    '<p class="small">'+esc(source)+'</p></article><article class="raised box"><h3>Markenportfolio ('+c.portfolio.length+')</h3>'+
+    '<p class="small">Umsatzverteilung innerhalb des Konzerns · '+money(c.revenue)+'</p>'+
+    (c.portfolio.some(b=>b[2]?.includes('%'))?'<div class="switch">'+button('Kreisdiagramm','data-portfolio="chart" aria-pressed="'+chartMode+'"')+
+    button('Markenkarten','data-portfolio="cards" aria-pressed="'+!chartMode+'"')+'</div>':'')+
+    (items ? (chartMode?'<div class="portfolio-body"><canvas id="donut" width="320" height="320" aria-label="Umsatzanteile; Einzelwerte stehen in der Legende" role="img"></canvas><div class="legend">'+items+'</div></div>':'<div class="card-grid">'+items+'</div>'):'<p>Keine Marken erfasst.</p>')+
+    '</article></div>';
+}
+function drawDonut(c) {
+  const canvas=$('donut');
+  if (!canvas || !c) return;
+  const context=canvas.getContext('2d'), colors=['#171717','#C5F82A','#EDE6D5','#555548','#8CA81A','#B1A78E','#706B5B','#B4CF5E'];
+  const parts=c.portfolio.map(b=>number(b[2]?.match(/\(([^)]+)\)/)?.[1] ?? '') || 0);
+  const sum=parts.reduce((a,b)=>a+b,0);
+  let start=-Math.PI/2;
+  parts.forEach((value,i)=>{
+    const end=start+2*Math.PI*value/sum;
+    context.beginPath();
+    context.arc(160,160,146,start,end);
+    context.arc(160,160,86,end,start,true);
+    context.closePath();
+    context.fillStyle=colors[i%colors.length]; context.fill();
+    context.strokeStyle='#171717'; context.lineWidth=3; context.stroke();
+    start=end;
+  });
+  context.fillStyle='#171717'; context.textAlign='center'; context.font='bold 23px monospace';
+  context.fillText(money(c.revenue,1),160,167);
+}
+function ranking(list) {
+  const columns=[['#'],['Konzern / Muttergesellschaft','name'],['Segment'],['Umsatz','revenue',true],['EBIT','ebit',true],['Marge','margin',true],['YoY','yoy',true],['Marktanteil','',true],['Marken','',true]];
+  const rows=sorted(list,state.sort,state.direction).map((c,i)=>{
+    const open=state.open===c.id;
+    return '<tr class="company'+(open?' opened':'')+'" data-company="'+esc(c.id)+'">'+td(i+1)+
+      '<td><button class="row-link" type="button" data-open="'+esc(c.id)+'" aria-expanded="'+open+'">'+
+      '<strong>'+esc(c.name)+'</strong><span class="company-meta">'+esc(c.country+' · '+c.legal)+'</span></button></td>'+
+      '<td><span class="pill">'+esc(c.segment)+'</span></td>'+td(money(c.revenue),'num')+td(money(c.ebit),'num')+
+      td(pct(c.margin),'num')+td(Number.isFinite(c.yoy)?(c.yoy>0?'+':'')+pct(c.yoy):'n. v.','num')+td(pct(share(c.revenue),2),'num')+td(c.brands.length,'num')+'</tr>'+
+      (open?'<tr><td class="detail-cell" colspan="9">'+portfolio(c)+'</td></tr>':'');
+  }).join('');
+  return panelTop('Konzern-Ranking & Markenportfolios',list.length+(list.length===1?' Konzern angezeigt':' Konzerne angezeigt'))+
+    (rows?table(columns.map(column=>headingCell(...column)).join(''),rows,'Konzern-Ranking'):empty('Keine Konzerne für diese Auswahl.'));
+}
+function brands(list) {
+  const rows=list.flatMap(c=>c.brands.map(fields=>({fields,c}))).filter(({fields})=>!state.brandFilter || fields[0]===state.brandFilter)
+    .filter(({fields,c})=>{
+      const query=normalize($('query').value.trim());
+      return !query || normalize([fields[0],fields[1],c.name,c.country].join(' ')).includes(query);
+    }).sort((a,b)=>(number(b.fields[7])||0)-(number(a.fields[7])||0));
+  const controls=state.brandFilter?button('Markenauswahl aufheben','data-brand=""'):'';
+  const columns=['Marke / Brand','Positionierung / Kategorie','Mutterkonzern','Datenbasis','YoY','EBIT-Marge','Marken-EBIT','Markenumsatz'];
+  const body=rows.map(({fields,c})=>'<tr>'+td(fields[0])+td(fields[1])+
+    '<td>'+button(c.name,'class="row-link" data-parent="'+esc(c.id)+'"')+'</td>'+td(fields[3])+
+    fields.slice(4).map(v=>td(v,'num')).join('')+'</tr>').join('');
+  return panelTop('Marken-Verzeichnis',rows.length+(rows.length===1?' Markeneintrag':' Markeneinträge'))+controls+
+    (body?table(columns.map(label=>headingCell(label)).join(''),body,'Marken-Verzeichnis'):empty('Keine Marken für diese Auswahl.'));
+}
+function market(list) {
+  const ranked=sorted(list,'revenue');
+  const grouped=new Map();
+  if (state.group==='top') ranked.slice(0,12).forEach(c=>grouped.set(c.name,c.revenue));
+  else list.forEach(c=>grouped.set(c[state.group],(grouped.get(c[state.group])||0)+c.revenue));
+  const values=[...grouped].sort((a,b)=>b[1]-a[1]), max=values[0]?.[1]||1;
+  const bars=values.map(([label,value])=>'<div class="bar-row"><span>'+esc(label)+'</span><div class="bar-track" aria-hidden="true"><div class="bar-fill" style="width:'+value/max*100+'%"></div></div><strong>'+money(value,1)+'</strong></div>').join('');
+  const cap=total(ranked.slice(0,5),'revenue'), all=total(list,'revenue'), rest=Math.max(0,denominator()-all);
+  const lens=[cap,all-cap,rest], sum=lens.reduce((a,b)=>a+b,0)||1;
+  return panelTop('Marktanteile & Konzentration',markets[state.basis]+' · '+money(denominator(),1))+
+    '<div class="chart-grid"><article class="raised box"><h3>Umsatzvolumen &amp; Marktanteil im Vergleich</h3><div class="switch">'+
+    [['top','Top Konzerne'],['segment','Nach Segment'],['country','Nach Land']].map(([key,label])=>button(label,'data-group="'+key+'" aria-pressed="'+(state.group===key)+'"')).join('')+
+    '</div><div class="bars">'+(bars||'<p>Keine Konzerne für diese Auswahl.</p>')+'</div></article><article class="raised box"><h3>Marktkonzentration (CR5)</h3>'+
+    '<p class="small">Vergleichsbasis: '+esc(markets[state.basis])+' · '+money(denominator(),1)+'</p>'+
+    '<div class="concentration" aria-hidden="true">'+lens.map(value=>'<i style="width:'+value/sum*100+'%"></i>').join('')+'</div>'+
+    facts([['Auswahl-Anteil',pct(share(all))],['Top 5 Konzerne',money(cap,1)+' · '+pct(share(cap))],
+      ['Übrige Top-Player',money(all-cap,1)+' · '+pct(share(all-cap))],['Fragmentierter Restmarkt',money(rest,1)+' · '+pct(share(rest))]])+
+    '</article></div>';
+}
+const shortName = c => c.name.split(' ')[0];
+function profit(list) {
+  const display=list.filter(c=>Number.isFinite(c.margin));
+  const current=display.find(c=>c.id===state.focus)||display[0];
+  const xMax=Math.max(20,Math.ceil(Math.max(0,...display.map(c=>c.revenue))/20)*20);
+  const yMin=Math.min(-10,Math.floor(Math.min(0,...display.map(c=>c.margin))/10)*10);
+  const yMax=Math.max(10,Math.ceil(Math.max(0,...display.map(c=>c.margin))/10)*10);
+  const yPosition = y => 6+(y-yMin)/(yMax-yMin)*88;
+  const xPosition = x => 3+x/xMax*92;
+  const yTicks=Array.from({length:6},(_,i)=>yMin+(yMax-yMin)*i/5);
+  const coordinate=(c)=>'left:'+xPosition(c.revenue)+'%;bottom:'+yPosition(c.margin)+'%';
+  const plot=yTicks.map(y=>'<span class="gridline" style="bottom:'+yPosition(y)+'%"><span class="tick-y">'+fmt(y,0)+'</span></span>').join('')+
+    Array.from({length:5},(_,i)=>'<span class="tick-x" style="left:'+xPosition(xMax*i/4)+'%">'+fmt(xMax*i/4,0)+'</span>').join('')+
+    display.map(c=>button('','class="point" data-focus="'+esc(c.id)+'" style="'+coordinate(c)+'" aria-label="'+
+      esc(c.name+', '+money(c.revenue)+', Marge '+pct(c.margin))+'" title="'+esc(c.name)+'" aria-pressed="'+(current?.id===c.id)+'"')).join('');
+  const focusButtons=(list,margin=false)=>list.map(c=>button(shortName(c)+(margin?' ('+pct(c.margin)+')':''),'data-focus="'+esc(c.id)+'" aria-pressed="'+(current?.id===c.id)+'"')).join('');
+  const clusters=[
+    ['High-Margin-Champions (> 20 %)','Preissetzungsmacht und Direct-to-Consumer',c=>c.margin>20],
+    ['Skalierte Volumen-Leader (≥ 15 Mrd. €)','Globale Marktmacht und Lieferketteneffizienz',c=>c.revenue>=15&&c.margin<=20],
+    ['Wachstums-Treiber (> +7 % YoY)','Überdurchschnittliche Marktdynamik',c=>c.yoy>7],
+    ['Margendruck & Turnaround (< 8 %)','Hohe Wettbewerbsintensität oder Umbau',c=>c.margin<8]
+  ];
+  return panelTop('Profitabilität & Margen-Cluster',display.length+' Konzerne mit EBIT-Marge')+
+    (current?'<div class="chart-grid"><article class="raised box"><h3>Konzernumsatz (Mrd. €) vs. EBIT-Marge (%)</h3><div class="scatter" role="group" aria-label="Konzernvergleich. Wähle einen Datenpunkt für Details.">'+plot+'</div></article>'+
+    '<article class="raised box"><span class="label">Fokus-Konzern</span><h3>'+esc(current.name)+'</h3><p>'+esc(current.segment+' · '+current.country)+'</p>'+
+    facts([['Konzernumsatz',money(current.revenue)],['EBIT-Marge',pct(current.margin)],['Operatives EBIT',money(current.ebit)],['Wachstum YoY',pct(current.yoy)]])+
+    '<div class="chips">'+focusButtons(sorted(display,'revenue').slice(0,8))+'</div></article></div>'+
+    '<div class="api-grid" style="margin-top:12px">'+clusters.map(([label,note,filter])=>'<article class="raised box"><h3>'+esc(label)+'</h3><p class="small">'+esc(note)+'</p><div class="chips">'+
+    (focusButtons(display.filter(filter),true)||'<span class="small">Keine Treffer</span>')+'</div></article>').join('')+'</div>':empty('Keine EBIT-Margen für diese Auswahl.'));
+}
+function api() {
+  return panelTop('API-Architektur & Datenmodell','Konzept aus der Gemini-Vorlage')+
+    '<article class="raised box"><h3>Hybride Daten-Pipeline für Börsendaten &amp; Familienunternehmen</h3><p>Das Konzept kombiniert einen automatisierten Finanzdaten-Feed für börsennotierte Konzerne mit einer kuratierten JSON- oder Supabase-Tabelle für Privatkonzerne. Diese Dashboard-Kopie verwendet den eingebetteten Datensatz.</p>'+
+    '<div class="api-grid"><article class="raised box"><h3>Börsen-APIs · Financial Modeling Prep / EODHD</h3><p>Ein Finanzdaten-Endpunkt liefert Umsatz, EBIT und Nettogewinn. Ein Währungs-Layer rechnet SEK, CHF und GBP in EUR um.</p><code>/api/v3/income-statement/MC.PA</code></article>'+
+    '<article class="raised box"><h3>Marken-Mapping &amp; Privatkonzerne</h3><p>Markenanteile und Angaben aus Geschäftsberichten oder Handelsregistern werden als strukturierte Datensätze gepflegt.</p><code>companies[].brands[]</code></article></div></article>';
+}
+const views={ranking,market,profit,brands,api};
+const focusAttributes=['data-tab','data-market','data-open','data-sort','data-focus','data-group','data-portfolio','data-brand'];
+function render() {
+  const focused=document.activeElement;
+  const attribute=focusAttributes.find(key=>focused?.hasAttribute(key));
+  const value=attribute && focused.getAttribute(attribute);
+  const list=selected();
+  renderNavigation();
+  renderStats(list);
+  $('panel').innerHTML=views[state.tab](list);
+  if (state.tab==='ranking') drawDonut(list.find(c=>c.id===state.open));
+  if (attribute) [...document.querySelectorAll('['+attribute+']')].find(el=>el.getAttribute(attribute)===value)?.focus({preventScroll:true});
+}
+function csvCell(value) {
+  let text=String(value ?? '');
+  if (/^[=+@-]/.test(text)&&!/^[+-]?[0-9]+(?:,[0-9]+)?$/.test(text)) text="'"+text;
+  return '"'+text.replaceAll('"','""')+'"';
+}
+function exportCsv() {
+  const rows=[['Konzern','Land','Segment','Umsatz (Mrd. €)','EBIT (Mrd. €)','EBIT-Marge (%)','YoY (%)','Marktanteil (%)','Marken']];
+  sorted(selected(),state.sort,state.direction).forEach(c=>rows.push([c.name,c.country,c.segment,
+    ...[c.revenue,c.ebit,c.margin,c.yoy,share(c.revenue)].map(n=>Number.isFinite(n)?fmt(n,2).replaceAll('.',''):''),
+    c.portfolio.map(b=>b[0]).join(', ')]));
+  const url=URL.createObjectURL(new Blob(['\uFEFF'+rows.map(row=>row.map(csvCell).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
+  const link=document.createElement('a'); link.href=url; link.download='fashion-data-konzerne.csv'; link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+document.addEventListener('click', event=>{
+  const target=event.target.closest('button');
+  if (target?.hasAttribute('data-close')) { target.closest('dialog').close(); return; }
+  if (target?.dataset.tab) { state.tab=target.dataset.tab; state.brandFilter=''; }
+  else if (target?.dataset.market) state.basis=target.dataset.market;
+  else if (target?.dataset.sort) {
+    const key=target.dataset.sort;
+    state.direction=key===state.sort?-state.direction:key==='name'?1:-1;
+    state.sort=key;
+  } else if (target?.dataset.group) state.group=target.dataset.group;
+  else if (target?.dataset.focus) state.focus=target.dataset.focus;
+  else if (target?.dataset.portfolio) state.portfolio=target.dataset.portfolio;
+  else if (target?.hasAttribute('data-brand')) {
+    state.brandFilter=target.dataset.brand; state.tab='brands';
+    if (state.brandFilter) $('query').value='';
+  } else if (target?.dataset.parent) {
+    state.open=target.dataset.parent; state.tab='ranking';
+  } else if (event.target.closest('tr[data-company]')) {
+    const id=event.target.closest('tr[data-company]').dataset.company;
+    state.open=state.open===id?null:id; state.portfolio='chart';
+  } else return;
+  render();
+  if(target?.dataset.parent) {
+    const opened=document.querySelector('[data-open="'+target.dataset.parent+'"]');
+    opened?.focus();
+  } else if(target?.dataset.brand) {
+    $('tabs').querySelector('[data-tab="brands"]').focus();
+  }
+});
+$('method-open').addEventListener('click',()=>$('method').showModal());
+$('export').addEventListener('click',exportCsv);
+$('query').addEventListener('input',()=>{ state.brandFilter=''; render(); });
+['segment','country','ownership'].forEach(id=>$(id).addEventListener('change',()=>render()));
+updateSelects();
+render();
+</script>
+</body>
+</html>
