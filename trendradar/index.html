@@ -17,7 +17,7 @@
 <main class="wrap">
 <section class="hero"><div><h1>Trendradar</h1><p>Suchinteresse in Deutschland und den USA · Internationale Modesignale</p></div><div class="flag">Belegstand · 12.12.2026</div></section>
 <div class="filters" aria-label="Dashboardfilter">
-<label>Suchbegriff<select id="style"><option value="y2k">Y2K</option><option value="barrel">Barrel Jeans</option><option value="balloon">Ballonhose</option><option value="pencil">Pencil Skirt / Bleistiftrock</option><option value="funnel">Funnel Neck / Trichterkragen</option><option value="tiffany">Tiffany Blue</option><option value="aqua">Aqua Splash</option><option value="turquoise">Türkis / Turquoise</option><option value="mesh">Mesh-Ballerinas</option><option value="suede">Wildlederjacke</option></select></label>
+<label>Suchbegriff<select id="style"><option value="y2k">Y2K</option><option value="barrel">Barrel Jeans</option><option value="balloon">Ballonhose</option><option value="pencil">Pencil Skirt / Bleistiftrock</option><option value="funnel">Funnel Neck / Trichterkragen</option><option value="aquaFamily">Tiffany Blue / Aqua Splash / Türkis</option><option value="mesh">Mesh-Ballerinas</option><option value="suede">Wildlederjacke</option></select></label>
 <label>Suchmarkt<select id="market"><option value="both">Deutschland &amp; USA</option><option value="de">Deutschland</option><option value="us">USA</option></select></label>
 <label>Sprache der Webquellen<select id="language"><option value="all">Deutsch &amp; Englisch</option><option value="de">Deutsch</option><option value="en">Englisch · international</option></select></label>
 </div>
@@ -51,9 +51,10 @@ const styles = {
   balloon:{de:'Ballonhose',us:'balloon pants'},
   pencil:{de:'Bleistiftrock',us:'pencil skirt'},
   funnel:{de:'Trichterkragenjacke + Stehkragenmantel',us:'funnel neck jacket'},
-  tiffany:{de:'Tiffany Blau',us:'Tiffany blue'},
-  aqua:{de:'Aqua Splash',us:'Aqua Splash'},
-  turquoise:{de:'türkises Kleid + türkise Kleidung',us:'turquoise dress + turquoise clothing'},
+  aquaFamily:{
+    de:'"Tiffany Blue" + "Tiffany Blau" + "Aqua Splash" + Türkis',
+    us:'"Tiffany Blue" + "Aqua Splash" + turquoise'
+  },
   mesh:{de:'Mesh-Ballerinas',us:'mesh ballet flats'},
   barrel:{de:'Barrel Jeans',us:'barrel leg jeans'},
   suede:{de:'Wildlederjacke',us:'suede jacket'}
@@ -82,15 +83,13 @@ const sources = [
   ['funnel','2025-11','en',platform,'eBay','Watchlist-Trendreport 2025','https://ir.ebaystatic.com/pictures/aw/pics/watchlist-page/november2025/ebay_watchlist_2025_november.pdf','+136 % bei weltweiten eBay-Suchen nach „funnel neck jacket“, August 2025 gegenüber August 2024.'],
   ['funnel','2026-09-23','en',editorial,'Marie Claire USA','Rückkehr der Funnel-Neck-Jacke auf den Laufstegen','https://www.marieclaire.com/fashion/fall-fashion/high-collar-outerwear-trend/'],
   ['funnel','2026-10-06','de',editorial,'Vogue Deutschland','Mäntel mit Stehkragen im Winter 2026/2027','https://www.vogue.de/artikel/mantel-mit-stehkragen-trend-winter-2026-2027'],
-  ['tiffany','2026-06-06','en',editorial,'Hindustan Times','Tiffany Blue in Sommermode und Beauty','https://www.hindustantimes.com/htcity/htcity-showstoppers/tiffany-blue-is-this-summers-it-shade-101780756856272.html'],
-  ['tiffany','2026-06-30','en',editorial,'Fashion Allure','Styling für Tiffany Blue','https://fashionallure.com/tiffany-blue-colour-trend/'],
-  ['tiffany','2026-12-03','en',editorial,'FashionUnited UK','Tiffany Blue, Aqua Splash und verwandte Nuancen in Kollektionen','https://fashionunited.uk/news/fashion/swimming-pool-water-or-tiffany-blue-how-aqua-splash-pantones-colour-of-the-year-2027-is-already-used-in-fashion/2026120391684'],
-  ['aqua','2026-12-01','de',industry,'Pantone','Aqua Splash zur Farbe des Jahres 2027 ernannt','https://www.pantone.com/eu/de-de/articles/press-releases/pantone-announces-color-of-the-year-2027-aqua-splash','Datum der öffentlichen Ankündigung: 1. Dezember 2026.'],
-  ['aqua','2026-12-01','en',editorial,'Vogue Business','Aqua Splash und die Farbprognose für 2027','https://www.vogue.com/article/pantones-color-of-the-year-is-aqua-splash-what-other-colors-will-dominate-2027'],
-  ['aqua','2026-12-03','en',editorial,'FashionUnited UK','Aqua Splash und verwandte Nuancen in Kollektionen','https://fashionunited.uk/news/fashion/swimming-pool-water-or-tiffany-blue-how-aqua-splash-pantones-colour-of-the-year-2027-is-already-used-in-fashion/2026120391684'],
-  ['turquoise','2025-02-05','de',editorial,'Vogue Deutschland','Türkis in der Frühjahrsmode 2025','https://www.vogue.de/artikel/koenigin-letizia-trendfarbe-tuerkis-kleid-fruehjahr-2025'],
-  ['turquoise','2026-06-03','de',editorial,'Vogue Deutschland','Türkis in der Sommermode 2026','https://www.vogue.de/artikel/tuerkis-trendfarbe-sommer-2026'],
-  ['turquoise','2026-12-03','en',editorial,'FashionUnited UK','Türkis und Wasserfarben in der Herbst- und Frühjahrsmode','https://fashionunited.uk/news/fashion/swimming-pool-water-or-tiffany-blue-how-aqua-splash-pantones-colour-of-the-year-2027-is-already-used-in-fashion/2026120391684'],
+  ['aquaFamily','2026-06-06','en',editorial,'Hindustan Times','Tiffany Blue in Sommermode und Beauty','https://www.hindustantimes.com/htcity/htcity-showstoppers/tiffany-blue-is-this-summers-it-shade-101780756856272.html'],
+  ['aquaFamily','2026-06-30','en',editorial,'Fashion Allure','Styling für Tiffany Blue','https://fashionallure.com/tiffany-blue-colour-trend/'],
+  ['aquaFamily','2026-12-03','en',editorial,'FashionUnited UK','Tiffany Blue, Aqua Splash und verwandte Nuancen in Kollektionen','https://fashionunited.uk/news/fashion/swimming-pool-water-or-tiffany-blue-how-aqua-splash-pantones-colour-of-the-year-2027-is-already-used-in-fashion/2026120391684'],
+  ['aquaFamily','2026-12-01','de',industry,'Pantone','Aqua Splash zur Farbe des Jahres 2027 ernannt','https://www.pantone.com/eu/de-de/articles/press-releases/pantone-announces-color-of-the-year-2027-aqua-splash','Datum der öffentlichen Ankündigung: 1. Dezember 2026.'],
+  ['aquaFamily','2026-12-01','en',editorial,'Vogue Business','Aqua Splash und die Farbprognose für 2027','https://www.vogue.com/article/pantones-color-of-the-year-is-aqua-splash-what-other-colors-will-dominate-2027'],
+  ['aquaFamily','2025-02-05','de',editorial,'Vogue Deutschland','Türkis in der Frühjahrsmode 2025','https://www.vogue.de/artikel/koenigin-letizia-trendfarbe-tuerkis-kleid-fruehjahr-2025'],
+  ['aquaFamily','2026-06-03','de',editorial,'Vogue Deutschland','Türkis in der Sommermode 2026','https://www.vogue.de/artikel/tuerkis-trendfarbe-sommer-2026'],
   ['suede','2026-11-26','en',shopping,'Harper’s Bazaar UK','The best suede jackets for women for winter 2026','https://www.harpersbazaar.com/uk/fashion/shopping/g63753325/suede-jacket-women/'],
   ['suede','2026-10-29','en',shopping,'British Vogue','20 Of The Best Suede Jackets For Autumn 2026','https://www.vogue.co.uk/article/best-suede-jackets'],
   ['mesh','2026-11-26','de',editorial,'freundin','Das sind die Schuhtrends 2026','https://www.freundin.de/schuhe-im-trend'],
@@ -170,12 +169,12 @@ function render(){
   let series=[],max,heading,note,status,sideTitle,sideNote,metrics=[],emptyMessage;
   if(view==='interest'){
     heading='Suchinteresse je Markt';status='Datenquelle noch nicht angebunden';
-    note='Geplant sind wöchentliche Suchwerte für Deutschland und die USA aus Google Trends.';
+    note='Google Trends hat die automatischen Abrufe für Deutschland und die USA begrenzt (HTTP 429).';
     emptyMessage='Im Dashboard liegen noch keine Google-Trends-Daten vor.';
     sideTitle='Direkt zu Google Trends';sideNote='Suchverlauf für denselben 24-Monats-Zeitraum beim Datenanbieter öffnen.';
     metrics=marketSet.map(country=>{
       const query=new URLSearchParams({date:periodStart.toISOString().slice(0,10)+' '+asOf,geo:country.toUpperCase(),q:style[country],hl:'de'});
-      const link=cell('a',style[country]);
+      const link=cell('a',key==='aquaFamily'?'Farbgruppe öffnen':style[country]);
       link.href='https://trends.google.com/trends/explore?'+query;
       link.target='_blank';link.rel='noopener noreferrer';
       return [markets[country],link];
