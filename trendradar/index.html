@@ -8,7 +8,7 @@
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&display=swap');
 :root{--lime:#c5f82a;--ink:#171717;--paper:#ede6d5;--green:#415900;--line:#aaa38e;--type:'Pixelify Sans',ui-monospace,monospace}
-*{box-sizing:border-box}[hidden]{display:none!important}.state{margin-top:16px;padding:14px;border:1px solid var(--ink)}body{margin:0;background:var(--lime);color:var(--ink);font:1rem/1.5 ui-monospace,Consolas,monospace}a{color:inherit;text-underline-offset:.2em}h1,h2,h3,p{margin:0}h1,h2,h3{font-family:var(--type);line-height:1.04}h1{font-size:clamp(3.2rem,8vw,7.2rem);letter-spacing:-.06em}h2{font-size:clamp(1.7rem,4vw,2.4rem)}h3{font-size:1.35rem}header{border-bottom:2px solid}.wrap{width:min(calc(100% - 48px),1200px);margin:auto}.mast{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:60px;font-size:.88rem}.brand{display:flex;align-items:center;gap:10px;font-weight:bold;text-decoration:none}.mark{background:var(--ink);color:var(--lime);padding:4px 8px}.hero{padding:42px 0 25px;display:grid;grid-template-columns:1fr auto;align-items:end;gap:18px}.hero p{margin-top:8px}.period{font-size:.875rem;margin:14px 0 0}.flag{border:2px solid;padding:7px 10px;font-size:.875rem;font-weight:bold;max-width:23ch}.filters,.card{background:var(--paper);border:2px solid;border-radius:2px}.filters{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:12px;padding:14px;box-shadow:3px 3px var(--ink)}label{display:grid;gap:4px;font-size:.875rem;font-weight:bold}select,button{color:inherit;background:var(--paper);border:2px solid var(--ink);border-radius:2px;font:inherit;min-height:44px;padding:6px 9px}select{width:100%;padding-right:30px;appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--ink) 50%),linear-gradient(135deg,var(--ink) 50%,transparent 50%);background-size:5px 5px;background-position:calc(100% - 15px) center,calc(100% - 10px) center;background-repeat:no-repeat}button{cursor:pointer;font-size:.9rem;font-weight:bold}button[aria-pressed=true],button:hover{color:var(--lime);background:var(--ink)}:focus-visible{outline:2px dashed var(--ink);outline-offset:3px}.views{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 14px;padding-bottom:12px;border-bottom:2px solid}.grid{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(0,1fr);gap:14px}.card{padding:18px;min-width:0}.full{margin-top:15px}.note{font-size:.875rem;margin:8px 0;color:#33332e}.badge{display:inline-block;font-size:.875rem;font-weight:bold;border:1px solid;padding:2px 6px;margin-bottom:8px}.legend{display:flex;gap:10px 24px;flex-wrap:wrap;font-size:.875rem;margin:10px 0 3px}.legend span::before{content:'';display:inline-block;width:25px;border-top:3px solid;margin-right:8px;vertical-align:middle}.legend .alt::before{border-top:3px dashed var(--green)}canvas{display:block;width:100%;height:300px}dl{margin:14px 0 0}dl div{padding:9px 0;border-top:1px solid var(--line)}dt{font-size:.875rem}dd{margin:0;font-size:1.12rem;font-weight:bold}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;font-size:.875rem}th,td{text-align:left;border-bottom:1px solid var(--line);padding:9px 10px;vertical-align:top}th{background:var(--ink);color:var(--lime)}td:first-child{white-space:nowrap}summary{cursor:pointer;font-weight:bold;margin:12px 0}.source-filters{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin:12px 0}.source-filters label{min-width:180px}.empty{padding:12px 0}.footer{border-top:2px solid;margin-top:30px;padding:16px 0 25px;font-size:.875rem}
+*{box-sizing:border-box}[hidden]{display:none!important}.state{margin-top:16px;padding:14px;border:1px solid var(--ink)}body{margin:0;background:var(--lime);color:var(--ink);font:1rem/1.5 ui-monospace,Consolas,monospace}a{color:inherit;text-underline-offset:.2em}h1,h2,h3,p{margin:0}h1,h2,h3{font-family:var(--type);line-height:1.04}h1{font-size:clamp(3.2rem,8vw,7.2rem);letter-spacing:-.06em}h2{font-size:clamp(1.7rem,4vw,2.4rem)}h3{font-size:1.35rem}header{border-bottom:2px solid}.wrap{width:min(calc(100% - 48px),1200px);margin:auto}.mast{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:60px;font-size:.88rem}.brand{display:flex;align-items:center;gap:10px;font-weight:bold;text-decoration:none}.mark{background:var(--ink);color:var(--lime);padding:4px 8px}.hero{padding:42px 0 25px;display:grid;grid-template-columns:1fr auto;align-items:end;gap:18px}.hero p{margin-top:8px}.csv-file{max-width:100%;margin-top:5px;font:inherit;font-weight:400}.csv-file::file-selector-button{background:var(--paper);color:var(--ink);border:1px solid;padding:5px 8px;cursor:pointer}.period{font-size:.875rem;margin:14px 0 0}.flag{border:2px solid;padding:7px 10px;font-size:.875rem;font-weight:bold;max-width:23ch}.filters,.card{background:var(--paper);border:2px solid;border-radius:2px}.filters{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:12px;padding:14px;box-shadow:3px 3px var(--ink)}label{display:grid;gap:4px;font-size:.875rem;font-weight:bold}select,button{color:inherit;background:var(--paper);border:2px solid var(--ink);border-radius:2px;font:inherit;min-height:44px;padding:6px 9px}select{width:100%;padding-right:30px;appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--ink) 50%),linear-gradient(135deg,var(--ink) 50%,transparent 50%);background-size:5px 5px;background-position:calc(100% - 15px) center,calc(100% - 10px) center;background-repeat:no-repeat}button{cursor:pointer;font-size:.9rem;font-weight:bold}button[aria-pressed=true],button:hover{color:var(--lime);background:var(--ink)}:focus-visible{outline:2px dashed var(--ink);outline-offset:3px}.views{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 14px;padding-bottom:12px;border-bottom:2px solid}.grid{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(0,1fr);gap:14px}.card{padding:18px;min-width:0}.full{margin-top:15px}.note{font-size:.875rem;margin:8px 0;color:#33332e}.badge{display:inline-block;font-size:.875rem;font-weight:bold;border:1px solid;padding:2px 6px;margin-bottom:8px}.legend{display:flex;gap:10px 24px;flex-wrap:wrap;font-size:.875rem;margin:10px 0 3px}.legend span::before{content:'';display:inline-block;width:25px;border-top:3px solid;margin-right:8px;vertical-align:middle}.legend .alt::before{border-top:3px dashed var(--green)}canvas{display:block;width:100%;height:300px}dl{margin:14px 0 0}dl div{padding:9px 0;border-top:1px solid var(--line)}dt{font-size:.875rem}dd{margin:0;font-size:1.12rem;font-weight:bold}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;font-size:.875rem}th,td{text-align:left;border-bottom:1px solid var(--line);padding:9px 10px;vertical-align:top}th{background:var(--ink);color:var(--lime)}td:first-child{white-space:nowrap}summary{cursor:pointer;font-weight:bold;margin:12px 0}.source-filters{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin:12px 0}.source-filters label{min-width:180px}.empty{padding:12px 0}.footer{border-top:2px solid;margin-top:30px;padding:16px 0 25px;font-size:.875rem}
 @media(max-width:780px){.hero,.grid{grid-template-columns:1fr}.filters{grid-template-columns:1fr 1fr}.flag{max-width:none;justify-self:start}.wrap{width:calc(100% - 32px)}}@media(max-width:440px){.wrap{width:calc(100% - 24px)}.card{padding:12px}.mast a:last-child{text-align:right}.views{gap:5px}.views button{flex:1;padding-inline:5px}canvas{height:240px}}
 </style>
 </head>
@@ -29,7 +29,7 @@
 </nav>
 <div class="grid">
 <section class="card"><span class="badge" id="chart-status"></span><h2 id="chart-title"></h2><p class="note" id="chart-note"></p><p id="chart-empty" class="state" hidden></p><div id="chart-content"><div class="legend" id="legend"></div><canvas id="chart" role="img"></canvas><p class="note" id="chart-point">Einen Monat im Diagramm anklicken, um die Werte zu sehen.</p><details><summary>Diagrammwerte als Tabelle</summary><div class="scroll"><table id="chart-table"></table></div></details></div></section>
-<aside class="card"><h2 id="side-title"></h2><p class="note" id="side-note"></p><dl id="metrics"></dl></aside>
+<aside class="card"><h2 id="side-title"></h2><p class="note" id="side-note"></p><dl id="metrics"></dl><p id="csv-feedback" class="note" role="status" hidden></p></aside>
 </div>
 <section class="card full" aria-labelledby="sources-title"><h2 id="sources-title">Fundstellen</h2><p class="note">Datierte Veröffentlichungen und ausgewiesene Suchzahlen der jeweiligen Plattform.</p><div class="source-filters"><label>Art des Signals<select id="kind"><option value="all">Alle Signalarten</option><option>Redaktioneller Trendbericht</option><option>Community-Frage</option><option>Shopping-Artikel</option><option>Plattform-Suchdaten</option><option>Branchenmeldung</option></select></label><span id="source-count" class="note" aria-live="polite"></span></div><div class="scroll" id="sources"></div></section>
 <footer class="footer">Fundstellen aus einer gezielten Webrecherche. Eine laufende, automatisierte Erfassung ist noch nicht angebunden.</footer>
@@ -104,7 +104,7 @@ let current;
 let selectedPeriod = null;
 const cell = (tag,text) => {const node=document.createElement(tag);node.textContent=text;return node;};
 const number = new Intl.NumberFormat('de-DE',{maximumFractionDigits:1});
-const show = value => value === null ? '—' : number.format(value);
+const show = value => value === null ? '—' : value==='<1'?value:number.format(value);
 byId('period').textContent='24 Monate · '+fullDate(periodStart.toISOString().slice(0,10))+' bis '+fullDate(asOf);
 const monthDate = new Intl.DateTimeFormat('de-DE',{month:'long',year:'numeric',timeZone:'UTC'});
 const displayDate = iso => iso.length===7 ? monthDate.format(new Date(iso+'-01')) : fullDate(iso);
@@ -130,19 +130,94 @@ function fillTable(table,headers,rows){
   rows.forEach(values=>{const tr=document.createElement('tr');values.forEach(value=>{const td=cell('td',value instanceof Node?'':value);if(value instanceof Node)td.append(value);tr.append(td)});body.append(tr)});
   table.replaceChildren(head,body);
 }
+const csvStoragePrefix = 'fashiondata.trends.24m.v1.';
+const imports = new Map();
+function readImport(style,country){
+  const key=csvStoragePrefix+style+'.'+country;
+  if(imports.has(key))return imports.get(key);
+  try{
+    const record=JSON.parse(localStorage.getItem(key));
+    if(record?.values?.length===weeks.length)return record;
+  }catch{}
+  return null;
+}
+function csvColumns(line,delimiter){
+  const pattern=delimiter===';'?/(?:^|;)(?:"((?:[^"]|"")*)"|([^;]*))/g:/(?:^|,)(?:"((?:[^"]|"")*)"|([^,]*))/g;
+  return Array.from(line.matchAll(pattern),match=>match[1]?.replaceAll('""','"')??match[2]);
+}
+function parseTrendsCsv(text,country){
+  const lines=text.replace(/^\uFEFF/,'').trim().split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
+  const header=lines.findIndex(line=>/^"?(?:week|woche)"?\s*[,;]/i.test(line));
+  if(header<0)throw new Error('Bitte die CSV des Google-Trends-Diagramms „Interesse im zeitlichen Verlauf“ mit Wochenwerten auswählen.');
+  const delimiter=/^"?\w+"?\s*;/.test(lines[header])?';':',';
+  const columns=csvColumns(lines[header],delimiter);
+  if(columns.length!==2)throw new Error('Bitte pro Markt eine CSV mit genau einer Suchreihe verwenden.');
+  const location=columns[1].match(/\(([^()]+)\)\s*$/)?.[1]?.toLowerCase();
+  const knownLocations={de:['germany','deutschland'],us:['united states','united states of america','vereinigte staaten','usa']};
+  const knownCountry=Object.keys(knownLocations).find(key=>knownLocations[key].includes(location));
+  if(knownCountry && knownCountry!==country)throw new Error('Die Region in dieser CSV passt nicht zum gewählten Markt.');
+  const values=Array(weeks.length).fill(null);
+  let previous=null;
+  for(const line of lines.slice(header+1)){
+    const row=csvColumns(line,delimiter);
+    const date=(row[0]??'').trim();
+    const localDate=date.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
+    const iso=localDate?localDate[3]+'-'+localDate[2].padStart(2,'0')+'-'+localDate[1].padStart(2,'0'):date;
+    const time=Date.parse(iso+'T00:00:00Z');
+    if(row.length!==2||!/^\d{4}-\d{2}-\d{2}$/.test(iso)||!Number.isFinite(time)||new Date(time).toISOString().slice(0,10)!==iso)
+      throw new Error('Die Datei enthält ein ungültiges Wochendatum.');
+    if(previous!==null && (time<=previous||(time-previous)%weekMs!==0))throw new Error('Die CSV muss chronologisch sortierte Wochenwerte enthalten.');
+    previous=time;
+    const index=Math.round((time-Date.parse(weeks[0]))/weekMs);
+    if(index< -1||index>weeks.length)throw new Error('Bitte die CSV über den 24-Monats-Link des Dashboards exportieren.');
+    const raw=(row[1]??'').trim();
+    if(raw===''||raw==='–'||raw==='—')continue;
+    if(raw!=='<1' && (!/^\d{1,3}$/.test(raw)||Number(raw)>100))throw new Error('Google-Trends-Werte müssen zwischen 0 und 100 liegen.');
+    if(index>=0&&index<values.length)values[index]=raw==='<1'?'<1':Number(raw);
+  }
+  if(values.every(value=>value===null))throw new Error('In der Datei liegen keine Werte für den Dashboard-Zeitraum vor.');
+  return {values};
+}
+function marketImportControl(style,country,link){
+  const block=document.createElement('div');
+  block.append(link);
+  const label=cell('label','CSV für '+markets[country]+' laden');
+  const input=document.createElement('input');
+  input.type='file';input.accept='.csv,text/csv';input.className='csv-file';
+  input.addEventListener('change',async()=>{
+    const file=input.files[0];
+    if(!file)return;
+    const feedback=byId('csv-feedback');
+    try{
+      if(file.size>1000000)throw new Error('Die CSV darf höchstens 1 MB groß sein.');
+      const record=parseTrendsCsv(await file.text(),country);
+      const key=csvStoragePrefix+style+'.'+country;
+      imports.set(key,record);
+      let saved=true;
+      try{localStorage.setItem(key,JSON.stringify(record));}catch{saved=false;}
+      render();
+      feedback.textContent=markets[country]+': '+record.values.filter(value=>value!==null).length+' Wochen geladen.'+(saved?'':' Speicherung in diesem Browser ist nur bis zum Schließen der Seite möglich.');
+    }catch(error){feedback.textContent=error.message;}
+    input.value='';
+    feedback.hidden=view!=='interest';
+  });
+  label.append(input);
+  block.append(label);
+  return block;
+}
 function draw(){
   if(!current)return;
-  const {dates,series,max}=current;
+  const {dates,series,max,isLine}=current;
   const canvas=byId('chart');
   const w=canvas.clientWidth,h=canvas.clientHeight,scale=window.devicePixelRatio || 1;
   if(!w||!h)return;
   canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale);
   const ctx=canvas.getContext('2d');ctx.scale(scale,scale);
   const l=35,r=w-12,t=20,b=h-30;
-  const y=value=>b-(b-t)*value/max;
+  const y=value=>b-(b-t)*(value==='<1'?0.5:value)/max;
   const x=index=>l+(r-l)*(index+.5)/dates.length;
   ctx.font='12px ui-monospace,monospace';
-  const ticks=Array.from({length:max+1},(_,i)=>i);
+  const ticks=isLine?[0,25,50,75,100]:Array.from({length:max+1},(_,i)=>i);
   ticks.forEach(value=>{const top=y(value);ctx.strokeStyle='#aaa38e';ctx.beginPath();ctx.moveTo(l,top);ctx.lineTo(r,top);ctx.stroke();ctx.fillStyle='#171717';ctx.fillText(number.format(value),2,top+4)});
   const labelStep=Math.ceil(dates.length / (w<480?4:6));
   dates.forEach((date,index)=>{if(index%labelStep!==0)return;ctx.fillStyle='#171717';ctx.fillText(axisDate(date),Math.min(w-54,Math.max(0,x(index)-22)),b+20)});
@@ -153,6 +228,19 @@ function draw(){
   series.forEach((item,index)=>{
     const width=Math.min(24,(r-l)/dates.length/(series.length+1));
     ctx.fillStyle=colors[index];
+    if(isLine){
+      ctx.strokeStyle=colors[index];ctx.lineWidth=2;ctx.setLineDash(index?[6,4]:[]);
+      let previous=null;
+      item.values.forEach((value,i)=>{
+        if(value===null){previous=null;return;}
+        const point=[x(i),y(value)];
+        if(previous){ctx.beginPath();ctx.moveTo(...previous);ctx.lineTo(...point);ctx.stroke();}
+        ctx.beginPath();ctx.arc(...point,1.8,0,Math.PI*2);ctx.fill();
+        previous=point;
+      });
+      ctx.setLineDash([]);
+      return;
+    }
     item.values.forEach((value,i)=>{
       if(value!==null)ctx.fillRect(x(i)+(index-series.length/2)*width,y(value),Math.max(1,width-1),b-y(value));
     });
@@ -168,16 +256,21 @@ function render(){
   const selection=sources.filter(source=>source.style===key && source.date>=periodStart.toISOString().slice(0,source.date.length) && source.date<=asOf && langs.includes(source.lang) && (kind==='all'||source.kind===kind));
   let series=[],max,heading,note,status,sideTitle,sideNote,metrics=[],emptyMessage;
   if(view==='interest'){
-    heading='Suchinteresse je Markt';status='Datenquelle noch nicht angebunden';
-    note='Google Trends hat die automatischen Abrufe für Deutschland und die USA begrenzt (HTTP 429).';
-    emptyMessage='Im Dashboard liegen noch keine Google-Trends-Daten vor.';
-    sideTitle='Direkt zu Google Trends';sideNote='Suchverlauf für denselben 24-Monats-Zeitraum beim Datenanbieter öffnen.';
+    heading='Suchinteresse je Markt';max=100;
+    series=marketSet.flatMap(country=>{
+      const record=readImport(key,country);
+      return record?[{name:markets[country],values:record.values}]:[];
+    });
+    status=series.length?'Google Trends · CSV-Import':'CSV-Import verfügbar';
+    note=series.length?'Je Markt separat skalierter Google-Trends-Index (0–100). Werte unter 1 sind als „<1“ ausgewiesen.':'Für diese Auswahl ist in diesem Browser noch keine CSV geladen.';
+    emptyMessage='Der Suchverlauf erscheint, sobald du die passende Google-Trends-CSV lädst.';
+    sideTitle='Google-Trends-CSV';sideNote='Je Markt den Suchverlauf öffnen und dort die CSV des Zeitdiagramms herunterladen. Die geladenen Daten bleiben in diesem Browser.';
     metrics=marketSet.map(country=>{
       const query=new URLSearchParams({date:periodStart.toISOString().slice(0,10)+' '+asOf,geo:country.toUpperCase(),q:style[country],hl:'de'});
       const link=cell('a',key==='aquaFamily'?'Farbgruppe öffnen':style[country]);
       link.href='https://trends.google.com/trends/explore?'+query;
       link.target='_blank';link.rel='noopener noreferrer';
-      return [markets[country],link];
+      return [markets[country],marketImportControl(key,country,link)];
     });
   }else if(view==='signals'){
     heading='Websignale nach Quellensprache';status='Manuell recherchierte Fundstellen';
@@ -204,10 +297,11 @@ function render(){
   byId('legend').replaceChildren(...series.map((item,index)=>{const span=cell('span',item.name);if(index)span.className='alt';return span}));
   byId('metrics').replaceChildren(...metrics.map(([label,value])=>{const div=document.createElement('div');const dd=cell('dd',value instanceof Node?'':value);if(value instanceof Node)dd.append(value);div.append(cell('dt',label),dd);return div}));
   byId('chart').setAttribute('aria-label',heading+'. '+status+'. Die Daten sind auch als Tabelle verfügbar.');
-  fillTable(byId('chart-table'),['Monat',...series.map(item=>item.name)],series.length?dates.map((date,index)=>[displayDate(date),...series.map(item=>show(item.values[index]))]):[]);
+  fillTable(byId('chart-table'),[view==='interest'?'Woche ab':'Monat',...series.map(item=>item.name)],series.length?dates.map((date,index)=>[displayDate(date),...series.map(item=>show(item.values[index]))]):[]);
   selectedPeriod=null;
-  byId('chart-point').textContent='Einen Monat im Diagramm anklicken, um die Werte zu sehen.';
-  displaySources(selection);current=series.length?{dates,series,max}:null;draw();
+  byId('chart-point').textContent=view==='interest'?'Eine Woche im Diagramm anklicken, um die Werte zu sehen.':'Einen Monat im Diagramm anklicken, um die Werte zu sehen.';
+  byId('csv-feedback').hidden=view!=='interest'||!byId('csv-feedback').textContent;
+  displaySources(selection);current=series.length?{dates,series,max,isLine:view==='interest'}:null;draw();
 }
 document.querySelectorAll('select').forEach(select=>select.addEventListener('change',render));
 document.querySelectorAll('[data-view]').forEach(button=>button.addEventListener('click',()=>{
